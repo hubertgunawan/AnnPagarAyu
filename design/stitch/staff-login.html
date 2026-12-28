@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Staff Login — Ann Pagar Ayu</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#605e5c",
+            "on-tertiary": "#ffffff",
+            "surface-variant": "#ece8d9",
+            "on-primary-fixed": "#413f3e",
+            "on-secondary-fixed-variant": "#6b5844",
+            "secondary-dim": "#675541",
+            "on-secondary-container": "#604f3b",
+            "on-error-container": "#742410",
+            "secondary-fixed-dim": "#e9d0b7",
+            "tertiary": "#776048",
+            "tertiary-dim": "#6a543c",
+            "outline": "#838174",
+            "on-tertiary-fixed-variant": "#6d583f",
+            "on-background": "#39382e",
+            "surface-container-highest": "#ece8d9",
+            "surface-container-high": "#f2eee0",
+            "primary-fixed": "#e6e1df",
+            "error-dim": "#5c1202",
+            "inverse-primary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#4d3c2a",
+            "on-primary": "#fcf7f4",
+            "surface-container-low": "#fdf9f0",
+            "primary-fixed-dim": "#d8d3d1",
+            "on-surface-variant": "#666559",
+            "on-tertiary-container": "#634e36",
+            "tertiary-fixed": "#fcddbe",
+            "error": "#a54731",
+            "background": "#fffbff",
+            "on-primary-container": "#535150",
+            "secondary-container": "#f8dec4",
+            "surface-container-lowest": "#ffffff",
+            "error-container": "#fe8b70",
+            "on-surface": "#39382e",
+            "surface": "#fffbff",
+            "tertiary-fixed-dim": "#edcfb1",
+            "on-secondary": "#ffffff",
+            "tertiary-container": "#fcddbe",
+            "surface-container": "#f7f3e8",
+            "primary-container": "#e6e1df",
+            "on-tertiary-fixed": "#4f3c25",
+            "on-primary-fixed-variant": "#5d5b59",
+            "primary-dim": "#545250",
+            "surface-bright": "#fffbff",
+            "primary": "#605e5c",
+            "surface-dim": "#e6e3d1",
+            "secondary-fixed": "#f8dec4",
+            "secondary": "#74614c",
+            "outline-variant": "#bcb9ab",
+            "inverse-surface": "#0f0e0b",
+            "inverse-on-surface": "#9f9d97"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Montserrat"
+            ],
+            "display": [
+              "Montserrat"
+            ],
+            "body": [
+              "Plus Jakarta Sans"
+            ],
+            "label": [
+              "Plus Jakarta Sans"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container text-on-surface font-body antialiased min-h-screen flex flex-col justify-center items-center px-5 py-12 selection:bg-secondary-container selection:text-on-secondary-container">
+<main class="w-full max-w-sm flex flex-col items-center">
+<!-- Brand Lockup -->
+<header class="flex flex-col items-center text-center mb-9">
+<div class="relative inline-flex items-center justify-center">
+<h1 class="font-headline font-extrabold text-4xl tracking-tight text-inverse-surface leading-none">
+          Ann
+        </h1>
+<!-- Delicate Champagne Butterfly Line-Art Motif -->
+<svg aria-hidden="true" class="w-7 h-7 text-secondary ml-1.5 -mt-3 opacity-85" fill="none" viewbox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+<path d="M16 14C14.5 9.5 9.5 6.5 5.5 8.5C2.5 10 3.5 15 7.5 16.5C5 18 4.5 22 7.5 23.5C10.5 25 14.5 21.5 16 17.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"></path>
+<path d="M16 14C17.5 9.5 22.5 6.5 26.5 8.5C29.5 10 28.5 15 24.5 16.5C27 18 27.5 22 24.5 23.5C21.5 25 17.5 21.5 16 17.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"></path>
+<path d="M16 11.5V21.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.25"></path>
+<path d="M16 11.5C15.2 9.8 14 8.8 13 8.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+<path d="M16 11.5C16.8 9.8 18 8.8 19 8.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+</div>
+<p class="font-body font-medium text-xs tracking-[0.18em] text-on-surface-variant mt-1.5">
+        Pagar ayu
+      </p>
+</header>
+<!-- Soft Ivory Login Card -->
+<section class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl shadow-sm p-6 sm:p-8">
+<div class="mb-6">
+<h2 class="font-headline font-bold text-2xl tracking-tight text-inverse-surface">
+          Welcome back
+        </h2>
+<p class="font-body text-sm text-on-surface-variant mt-1.5 leading-relaxed">
+          Sign in to manage events, seating, and guest check-in.
+        </p>
+</div>
+<form class="space-y-4" id="staff-login-form" novalidate="">
+<!-- Username Field -->
+<div>
+<label class="block font-label font-medium text-xs tracking-wide text-on-surface mb-1.5" for="username">
+            Username
+          </label>
+<input autocomplete="username" class="w-full min-h-[48px] px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/70 rounded-lg font-body text-sm text-inverse-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-inverse-surface focus:ring-1 focus:ring-inverse-surface transition-colors" id="username" name="username" placeholder="Enter your username" required="" type="text"/>
+</div>
+<!-- Password Field -->
+<div>
+<label class="block font-label font-medium text-xs tracking-wide text-on-surface mb-1.5" for="password">
+            Password
+          </label>
+<div class="relative">
+<input autocomplete="current-password" class="w-full min-h-[48px] pl-3.5 pr-12 py-2.5 bg-surface-container-lowest border border-outline-variant/70 rounded-lg font-body text-sm text-inverse-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-inverse-surface focus:ring-1 focus:ring-inverse-surface transition-colors" id="password" name="password" placeholder="Enter your password" required="" type="password"/>
+<button aria-label="Show password" class="absolute inset-y-0 right-0 flex items-center justify-center w-12 text-on-surface-variant hover:text-inverse-surface transition-colors focus:outline-none" id="toggle-password" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility" id="toggle-password-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Primary Sign In Button -->
+<div class="pt-2">
+<button class="w-full min-h-[48px] bg-inverse-surface text-inverse-primary font-body font-semibold text-sm rounded-lg flex items-center justify-center hover:bg-on-surface active:scale-[0.98] transition-all duration-150 shadow-sm" type="submit">
+            Sign In
+          </button>
+</div>
+</form>
+<!-- Helper Text -->
+<p class="font-body text-xs text-on-surface-variant text-center mt-5 leading-relaxed">
+        For authorized admin, leader, and bridesmaid staff only.
+      </p>
+</section>
+<!-- Minimal Footer Link -->
+<footer class="mt-8 text-center">
+<a class="inline-flex items-center justify-center min-h-[44px] px-3 font-body font-medium text-xs text-on-surface-variant hover:text-inverse-surface transition-colors" href="#">
+        ← Back to Landing Page
+      </a>
+</footer>
+</main>
+<script>
+    const passwordInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('toggle-password');
+    const toggleIcon = document.getElementById('toggle-password-icon');
+
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+      toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+      toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+    });
+  </script>
+</body></html>

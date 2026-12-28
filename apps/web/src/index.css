@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    @apply bg-surface-container text-on-surface font-body antialiased;
+  }
+
+  ::selection {
+    @apply bg-secondary-container text-on-secondary-container;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #141312;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  line-height: 1;
+}
+
+/* Dotted alignment grid for the 2000x2000 freeform venue layout editor (design.md §5) */
+.canvas-dotted-grid {
+  background-color: #F8F5EF;
+  background-image: radial-gradient(#DFD6C9 1.35px, transparent 1.35px);
+  background-size: 24px 24px;
+}
+
+input[type='range'].editor-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #DFD6C9;
+  border-radius: 9999px;
+}
+
+input[type='range'].editor-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #141312;
+  cursor: pointer;
+  border: 2px solid #FDFBF8;
+  box-shadow: 0 1px 3px rgba(20, 19, 18, 0.25);
+}
+
+input[type='range'].editor-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #141312;
+  cursor: pointer;
+  border: 2px solid #FDFBF8;
+  box-shadow: 0 1px 3px rgba(20, 19, 18, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-reset-layout {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table thead {
+    display: table-header-group;
+  }
+
+  table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.printing-qr-sheet > #root {
+    display: none !important;
+  }
+
+  .qr-print-sheet {
+    display: block !important;
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .qr-print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

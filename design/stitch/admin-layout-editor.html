@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Freeform Layout Editor — Ann Pagar Ayu</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#4f3c25",
+            "surface-container-high": "#f2eee0",
+            "primary": "#605e5c",
+            "on-surface-variant": "#666559",
+            "secondary": "#74614c",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#edcfb1",
+            "surface-tint": "#605e5c",
+            "on-error": "#ffffff",
+            "outline": "#838174",
+            "on-surface": "#39382e",
+            "secondary-fixed": "#f8dec4",
+            "on-secondary-fixed": "#4d3c2a",
+            "tertiary": "#776048",
+            "on-primary-fixed-variant": "#5d5b59",
+            "inverse-on-surface": "#9f9d97",
+            "error-dim": "#5c1202",
+            "error-container": "#fe8b70",
+            "tertiary-fixed": "#fcddbe",
+            "outline-variant": "#bcb9ab",
+            "on-background": "#39382e",
+            "surface-container-low": "#fdf9f0",
+            "secondary-container": "#f8dec4",
+            "surface-dim": "#e6e3d1",
+            "surface-container": "#f7f3e8",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#fffbff",
+            "surface-variant": "#ece8d9",
+            "primary-fixed-dim": "#d8d3d1",
+            "on-secondary-fixed-variant": "#6b5844",
+            "background": "#fffbff",
+            "error": "#a54731",
+            "secondary-fixed-dim": "#e9d0b7",
+            "tertiary-dim": "#6a543c",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed-variant": "#6d583f",
+            "secondary-dim": "#675541",
+            "on-primary-fixed": "#413f3e",
+            "inverse-surface": "#0f0e0b",
+            "primary-fixed": "#e6e1df",
+            "on-tertiary-container": "#634e36",
+            "on-secondary-container": "#604f3b",
+            "primary-dim": "#545250",
+            "tertiary-container": "#fcddbe",
+            "on-primary": "#fcf7f4",
+            "surface": "#fffbff",
+            "on-error-container": "#742410",
+            "on-primary-container": "#535150",
+            "primary-container": "#e6e1df",
+            "inverse-primary": "#ffffff",
+            "surface-container-highest": "#ece8d9"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Montserrat"],
+            "display": ["Montserrat"],
+            "body": ["Plus Jakarta Sans"],
+            "label": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+    }
+    .canvas-dotted-grid {
+      background-color: #F8F5EF;
+      background-image: radial-gradient(#DFD6C9 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+    }
+    .chair-empty {
+      background-color: #FDFBF8;
+      border-color: #DFD6C9;
+      color: #5C544B;
+    }
+    .chair-reserved {
+      background-color: #E8ECF2;
+      border-color: #5E6B82;
+      color: #5E6B82;
+    }
+    .chair-seated {
+      background-color: #E6EFE9;
+      border-color: #3E6B52;
+      color: #3E6B52;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle range slider */
+    input[type="range"].editor-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: #DFD6C9;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].editor-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #141312;
+      cursor: pointer;
+      border: 2px solid #FDFBF8;
+      box-shadow: 0 1px 3px rgba(20, 19, 18, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-surface-container text-on-surface h-screen w-screen flex flex-col select-none">
+<!-- 1. COMPACT TOP TOOLBAR -->
+<header class="h-14 bg-surface-container-low border-b border-outline-variant px-4 flex items-center justify-between shrink-0 z-30">
+<!-- Left Cluster -->
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 pr-2 border-r border-outline-variant">
+<span class="font-headline font-extrabold text-lg tracking-tight text-inverse-surface">Ann</span>
+</div>
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" title="Back to Events" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Events</span>
+</button>
+<!-- Event Selector Dropdown -->
+<div class="relative">
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs font-semibold text-inverse-surface hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">event</span>
+<span>Kevin &amp; Nadya Wedding — The Dharmawangsa</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+<!-- Canvas Size Pill Badge -->
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high border border-outline-variant text-[11px] font-medium text-secondary tabular-nums">
+        Canvas 2000 × 2000
+      </span>
+</div>
+<!-- Right Cluster -->
+<div class="flex items-center gap-2.5">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-semibold text-inverse-surface hover:bg-surface-container-high transition-colors" type="button">
+        Preload Previous Layout
+      </button>
+<!-- Zoom Controls Group -->
+<div class="flex items-center bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+<button class="px-2 py-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" id="zoom-out" title="Zoom Out" type="button">
+<span class="material-symbols-outlined text-[16px] block">remove</span>
+</button>
+<span class="px-2.5 text-xs font-semibold text-inverse-surface tabular-nums min-w-[48px] text-center" id="zoom-label">85%</span>
+<button class="px-2 py-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" id="zoom-in" title="Zoom In" type="button">
+<span class="material-symbols-outlined text-[16px] block">add</span>
+</button>
+</div>
+<!-- Undo / Redo -->
+<div class="flex items-center gap-1 border-l border-outline-variant pl-2">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" title="Undo" type="button">
+<span class="material-symbols-outlined text-[18px] block">undo</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" title="Redo" type="button">
+<span class="material-symbols-outlined text-[18px] block">redo</span>
+</button>
+</div>
+<!-- Primary Save Button -->
+<button class="ml-1 px-4 py-1.5 rounded-lg bg-inverse-surface text-inverse-primary text-xs font-semibold hover:opacity-90 transition-opacity flex items-center gap-1.5" id="save-layout-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Save Layout</span>
+</button>
+</div>
+</header>
+<!-- MAIN WORKSPACE -->
+<div class="flex-1 flex overflow-hidden">
+<!-- 2. LEFT SLIM TOOL PALETTE -->
+<aside class="w-20 bg-surface-container-low border-r border-outline-variant flex flex-col items-center py-4 gap-2 shrink-0 z-20">
+<button class="tool-btn w-14 py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 bg-inverse-surface text-inverse-primary transition-colors" data-tool="select" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_selector_tool</span>
+<span class="text-[10px] font-semibold tracking-wide">Select</span>
+</button>
+<div class="w-8 h-px bg-outline-variant my-1"></div>
+<button class="tool-btn w-14 py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" data-tool="stage" type="button">
+<span class="material-symbols-outlined text-[20px]">podium</span>
+<span class="text-[10px] font-medium">Stage</span>
+</button>
+<button class="tool-btn w-14 py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" data-tool="aisle" type="button">
+<span class="material-symbols-outlined text-[20px]">straighten</span>
+<span class="text-[10px] font-medium">Path / Aisle</span>
+</button>
+<button class="tool-btn w-14 py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" data-tool="round-table" type="button">
+<span class="material-symbols-outlined text-[20px]">panorama_fish_eye</span>
+<span class="text-[10px] font-medium text-center leading-tight">Round Table</span>
+</button>
+<button class="tool-btn w-14 py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" data-tool="rect-table" type="button">
+<span class="material-symbols-outlined text-[20px]">rectangle</span>
+<span class="text-[10px] font-medium text-center leading-tight">Rect Table</span>
+</button>
+<button class="tool-btn w-14 py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" data-tool="chair" type="button">
+<span class="material-symbols-outlined text-[20px]">chair_alt</span>
+<span class="text-[10px] font-medium">Chair</span>
+</button>
+</aside>
+<!-- 3. CENTER ZOOMABLE DOTTED-GRID CANVAS -->
+<main class="flex-1 canvas-dotted-grid relative overflow-auto flex items-center justify-center p-8">
+<div class="relative w-[860px] h-[720px] transition-transform duration-200 origin-center" id="floorplan-canvas" style="transform: scale(0.85);">
+<!-- STAGE BLOCK -->
+<div class="absolute top-6 left-1/2 -translate-x-1/2 w-[360px] h-20 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm flex flex-col items-center justify-center">
+<span class="font-headline font-bold text-sm tracking-[0.2em] text-inverse-surface">STAGE</span>
+<span class="text-[10px] text-on-surface-variant tracking-widest mt-0.5">PELAMINAN &amp; LIVE BAND</span>
+</div>
+<!-- CENTRAL VERTICAL AISLE / PATH -->
+<div class="absolute top-28 left-1/2 -translate-x-1/2 w-24 h-[540px] bg-surface-container-low/80 border border-dashed border-secondary/50 rounded-lg flex flex-col items-center justify-center">
+<span class="text-[11px] font-semibold tracking-[0.25em] text-secondary -rotate-90 whitespace-nowrap">AISLE / PATH</span>
+</div>
+<!-- VIP A1 (Round Table - Left Top) -->
+<div class="absolute top-36 left-20 w-44 h-44 flex items-center justify-center">
+<!-- Table Circle -->
+<div class="w-24 h-24 rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm flex flex-col items-center justify-center z-10">
+<span class="font-headline font-bold text-xs text-inverse-surface">VIP A1</span>
+<span class="text-[10px] text-on-surface-variant tabular-nums">8 pax</span>
+</div>
+<!-- 8 Chairs around VIP A1 (Seated) -->
+<div class="absolute top-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">1</div>
+<div class="absolute top-6 right-6 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">2</div>
+<div class="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">3</div>
+<div class="absolute bottom-6 right-6 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">4</div>
+<div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">5</div>
+<div class="absolute bottom-6 left-6 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">6</div>
+<div class="absolute left-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">7</div>
+<div class="absolute top-6 left-6 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">8</div>
+</div>
+<!-- VIP A2 (Round Table - Right Top - SELECTED) -->
+<div class="absolute top-36 right-20 w-48 h-48 flex items-center justify-center" id="selected-table-wrapper">
+<!-- Dashed Selection Frame -->
+<div class="absolute inset-0 border-2 border-dashed border-inverse-surface rounded-xl pointer-events-none">
+<!-- Top Rotation Handle -->
+<div class="absolute -top-7 left-1/2 -translate-x-1/2 flex flex-col items-center">
+<div class="w-4 h-4 rounded-full bg-surface-container-lowest border-2 border-inverse-surface shadow-sm flex items-center justify-center">
+<div class="w-1.5 h-1.5 rounded-full bg-inverse-surface"></div>
+</div>
+<div class="w-px h-3 bg-inverse-surface"></div>
+</div>
+<!-- 4 Corner Anchor Dots -->
+<div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-surface-container-lowest border-2 border-inverse-surface rounded-sm"></div>
+<div class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-surface-container-lowest border-2 border-inverse-surface rounded-sm"></div>
+<div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-surface-container-lowest border-2 border-inverse-surface rounded-sm"></div>
+<div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-surface-container-lowest border-2 border-inverse-surface rounded-sm"></div>
+</div>
+<!-- Rotatable Table + Chairs Group -->
+<div class="relative w-44 h-44 flex items-center justify-center transition-transform duration-150" id="selected-table-rotatable">
+<div class="w-24 h-24 rounded-full bg-surface-container-lowest border-2 border-inverse-surface shadow-md flex flex-col items-center justify-center z-10">
+<span class="font-headline font-bold text-xs text-inverse-surface" id="canvas-table-name">VIP A2</span>
+<span class="text-[10px] text-on-surface-variant tabular-nums">8 pax</span>
+</div>
+<!-- Chairs 1-4 Reserved (Pre-assigned), 5-8 Empty -->
+<div class="absolute top-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full border chair-reserved text-[10px] font-bold flex items-center justify-center tabular-nums">1</div>
+<div class="absolute top-6 right-6 w-7 h-7 rounded-full border chair-reserved text-[10px] font-bold flex items-center justify-center tabular-nums">2</div>
+<div class="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border chair-reserved text-[10px] font-bold flex items-center justify-center tabular-nums">3</div>
+<div class="absolute bottom-6 right-6 w-7 h-7 rounded-full border chair-reserved text-[10px] font-bold flex items-center justify-center tabular-nums">4</div>
+<div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">5</div>
+<div class="absolute bottom-6 left-6 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">6</div>
+<div class="absolute left-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">7</div>
+<div class="absolute top-6 left-6 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">8</div>
+</div>
+</div>
+<!-- Table B1 (Round Table - Left Middle) -->
+<div class="absolute top-[370px] left-20 w-44 h-44 flex items-center justify-center">
+<div class="w-24 h-24 rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm flex flex-col items-center justify-center z-10">
+<span class="font-headline font-bold text-xs text-inverse-surface">Table B1</span>
+<span class="text-[10px] text-on-surface-variant tabular-nums">8 pax</span>
+</div>
+<div class="absolute top-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">1</div>
+<div class="absolute top-6 right-6 w-7 h-7 rounded-full border chair-seated text-[10px] font-bold flex items-center justify-center tabular-nums">2</div>
+<div class="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border chair-reserved text-[10px] font-bold flex items-center justify-center tabular-nums">3</div>
+<div class="absolute bottom-6 right-6 w-7 h-7 rounded-full border chair-reserved text-[10px] font-bold flex items-center justify-center tabular-nums">4</div>
+<div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">5</div>
+<div class="absolute bottom-6 left-6 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">6</div>
+<div class="absolute left-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">7</div>
+<div class="absolute top-6 left-6 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">8</div>
+</div>
+<!-- Table B2 (Round Table - Right Middle) -->
+<div class="absolute top-[370px] right-20 w-44 h-44 flex items-center justify-center">
+<div class="w-24 h-24 rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm flex flex-col items-center justify-center z-10">
+<span class="font-headline font-bold text-xs text-inverse-surface">Table B2</span>
+<span class="text-[10px] text-on-surface-variant tabular-nums">8 pax</span>
+</div>
+<div class="absolute top-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">1</div>
+<div class="absolute top-6 right-6 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">2</div>
+<div class="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">3</div>
+<div class="absolute bottom-6 right-6 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">4</div>
+<div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">5</div>
+<div class="absolute bottom-6 left-6 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">6</div>
+<div class="absolute left-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">7</div>
+<div class="absolute top-6 left-6 w-7 h-7 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">8</div>
+</div>
+<!-- Table C1 (Rectangular Table - Bottom Left) -->
+<div class="absolute bottom-8 left-16 w-52 h-32 flex items-center justify-center">
+<div class="w-40 h-16 rounded-lg bg-surface-container-lowest border border-outline-variant shadow-sm flex flex-col items-center justify-center z-10">
+<span class="font-headline font-bold text-xs text-inverse-surface">Table C1</span>
+<span class="text-[10px] text-on-surface-variant tabular-nums">6 pax · Rectangular</span>
+</div>
+<!-- Top 3 chairs -->
+<div class="absolute top-0 left-10 w-6 h-6 rounded-full border chair-reserved text-[10px] font-bold flex items-center justify-center tabular-nums">1</div>
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full border chair-reserved text-[10px] font-bold flex items-center justify-center tabular-nums">2</div>
+<div class="absolute top-0 right-10 w-6 h-6 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">3</div>
+<!-- Bottom 3 chairs -->
+<div class="absolute bottom-0 left-10 w-6 h-6 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">4</div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">5</div>
+<div class="absolute bottom-0 right-10 w-6 h-6 rounded-full border chair-empty text-[10px] font-bold flex items-center justify-center tabular-nums">6</div>
+</div>
+</div>
+</main>
+<!-- 4. RIGHT INSPECTOR PANEL -->
+<aside class="w-80 bg-surface-container-low border-l border-outline-variant flex flex-col justify-between shrink-0 z-20 overflow-y-auto">
+<div class="p-5 space-y-6">
+<!-- Inspector Header -->
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<div>
+<span class="text-[10px] font-semibold uppercase tracking-widest text-secondary">Selected Element</span>
+<h2 class="font-headline font-bold text-base text-inverse-surface mt-0.5">Table A2 (Round)</h2>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-error transition-colors" title="Delete Table" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+<!-- Properties Section -->
+<div class="space-y-4">
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5">Table Name</label>
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-medium text-inverse-surface focus:outline-none focus:border-inverse-surface" id="input-table-name" type="text" value="VIP A2"/>
+</div>
+<div class="flex items-center justify-between">
+<label class="text-xs font-semibold text-on-surface">Chair Count</label>
+<div class="flex items-center border border-outline-variant rounded-lg bg-surface-container-lowest overflow-hidden">
+<button class="px-2.5 py-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" id="chair-minus" type="button">
+<span class="material-symbols-outlined text-[14px] block">remove</span>
+</button>
+<span class="px-3 text-xs font-semibold text-inverse-surface tabular-nums" id="chair-count-val">8</span>
+<button class="px-2.5 py-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-inverse-surface transition-colors" id="chair-plus" type="button">
+<span class="material-symbols-outlined text-[14px] block">add</span>
+</button>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="text-xs font-semibold text-on-surface">Rotation</label>
+<span class="text-xs font-semibold text-secondary tabular-nums" id="rotation-val">0°</span>
+</div>
+<input class="w-full editor-slider" id="rotation-slider" max="360" min="0" type="range" value="0"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-[11px] font-medium text-on-surface-variant mb-1">Position X</label>
+<input class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-medium text-inverse-surface tabular-nums focus:outline-none focus:border-inverse-surface" type="number" value="1180"/>
+</div>
+<div>
+<label class="block text-[11px] font-medium text-on-surface-variant mb-1">Position Y</label>
+<input class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-medium text-inverse-surface tabular-nums focus:outline-none focus:border-inverse-surface" type="number" value="420"/>
+</div>
+</div>
+</div>
+<!-- Pre-Assign Guest Section -->
+<div class="pt-4 border-t border-outline-variant space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="font-headline font-bold text-xs text-inverse-surface">Pre-Assign Guest</h3>
+<span class="text-[11px] text-on-surface-variant tabular-nums">4 / 8 assigned</span>
+</div>
+<!-- Assigned Guest Card -->
+<div class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant space-y-1.5">
+<div class="flex items-start justify-between gap-2">
+<p class="text-xs font-semibold text-inverse-surface leading-snug">Hendra Wijaya &amp; Family (4 pax, VIP)</p>
+<button class="text-on-surface-variant hover:text-error transition-colors" title="Remove assignment" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold chair-reserved border">
+                Chairs 1–4
+              </span>
+</div>
+</div>
+<!-- + Assign Guest Button -->
+<button class="w-full py-2 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-high text-xs font-semibold text-inverse-surface flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Assign Guest</span>
+</button>
+</div>
+</div>
+<!-- Bottom: Chair Status Legend -->
+<div class="p-5 border-t border-outline-variant bg-surface-container/60 space-y-2.5">
+<span class="block text-[10px] font-semibold uppercase tracking-widest text-on-surface-variant">Chair Status Legend</span>
+<div class="space-y-2">
+<div class="flex items-center gap-2.5">
+<span class="w-3.5 h-3.5 rounded-full border chair-empty shrink-0"></span>
+<span class="text-xs font-medium text-on-surface">Empty</span>
+</div>
+<div class="flex items-center gap-2.5">
+<span class="w-3.5 h-3.5 rounded-full border chair-reserved shrink-0"></span>
+<span class="text-xs font-medium text-on-surface">Pre-Assigned / Reserved</span>
+</div>
+<div class="flex items-center gap-2.5">
+<span class="w-3.5 h-3.5 rounded-full border chair-seated shrink-0"></span>
+<span class="text-xs font-medium text-on-surface">Seated</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Save Toast -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-inverse-surface text-inverse-primary text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2 z-50" id="save-toast">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Layout saved successfully</span>
+</div>
+<script>
+    // Tool palette active state toggle
+    const toolBtns = document.querySelectorAll('.tool-btn');
+    toolBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        toolBtns.forEach(b => {
+          b.classList.remove('bg-inverse-surface', 'text-inverse-primary');
+          b.classList.add('text-on-surface-variant', 'hover:bg-surface-container-high', 'hover:text-inverse-surface');
+        });
+        btn.classList.add('bg-inverse-surface', 'text-inverse-primary');
+        btn.classList.remove('text-on-surface-variant', 'hover:bg-surface-container-high', 'hover:text-inverse-surface');
+      });
+    });
+
+    // Zoom controls
+    let zoomLevel = 85;
+    const zoomLabel = document.getElementById('zoom-label');
+    const canvas = document.getElementById('floorplan-canvas');
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      if (zoomLevel < 130) {
+        zoomLevel += 5;
+        zoomLabel.textContent = zoomLevel + '%';
+        canvas.style.transform = `scale(${zoomLevel / 100})`;
+      }
+    });
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      if (zoomLevel > 50) {
+        zoomLevel -= 5;
+        zoomLabel.textContent = zoomLevel + '%';
+        canvas.style.transform = `scale(${zoomLevel / 100})`;
+      }
+    });
+
+    // Chair count stepper
+    let chairCount = 8;
+    const chairVal = document.getElementById('chair-count-val');
+    document.getElementById('chair-plus').addEventListener('click', () => {
+      if (chairCount < 16) {
+        chairCount++;
+        chairVal.textContent = chairCount;
+      }
+    });
+    document.getElementById('chair-minus').addEventListener('click', () => {
+      if (chairCount > 2) {
+        chairCount--;
+        chairVal.textContent = chairCount;
+      }
+    });
+
+    // Rotation slider
+    const rotationSlider = document.getElementById('rotation-slider');
+    const rotationVal = document.getElementById('rotation-val');
+    const rotatableTable = document.getElementById('selected-table-rotatable');
+    rotationSlider.addEventListener('input', (e) => {
+      const deg = e.target.value;
+      rotationVal.textContent = deg + '°';
+      rotatableTable.style.transform = `rotate(${deg}deg)`;
+    });
+
+    // Live table name update
+    const tableNameInput = document.getElementById('input-table-name');
+    const canvasTableName = document.getElementById('canvas-table-name');
+    tableNameInput.addEventListener('input', (e) => {
+      canvasTableName.textContent = e.target.value || 'VIP A2';
+    });
+
+    // Save Layout toast
+    const saveBtn = document.getElementById('save-layout-btn');
+    const saveToast = document.getElementById('save-toast');
+    saveBtn.addEventListener('click', () => {
+      saveToast.classList.remove('opacity-0');
+      setTimeout(() => {
+        saveToast.classList.add('opacity-0');
+      }, 2200);
+    });
+  </script>
+</body></html>

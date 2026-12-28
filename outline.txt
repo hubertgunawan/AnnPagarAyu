@@ -1,0 +1,97 @@
+i have a bridesmaid management system project named Ann Pagar Ayu. in this project I will make the landing page, frontend for the bridesmaid, backend for the administrator. the features are:
+1. Backend:
+	- login
+	- logout
+	- user management:
+		- CRUD users
+		- fields (name, username, photo)
+	- event management:
+		- CRUD event
+		- fields (type -> wedding or engagement or birthday, name, restaurant, date, time, price, bridesmaid total)
+	- restaurant management:
+		- CRUD restaurant
+		- fields (name)
+	- guess management:
+		- CRUD guess
+		- fields (event, name, pax, phone number, qr)
+		- system will generate a new qr for every guess
+	- dashboard:
+		- show upcoming event, revenue, outstanding event
+	- sales:
+		- payment:
+			- the payment can be not full payment
+			- fields (event, outstanding, amount)
+	- purchase:
+		- log all purchase
+		- fields (type -> asset or not, name, amount)
+		- 
+	- assign bridesmaid
+		- assign bridesmaids to an event
+		- fields (event, bridesmaid -> show the bridesmaid booked for the event first)
+		- the bridesmaid is not limited to the total bridesmaid in event, but give warning if the bridesmaid is too much or too few
+	- layout management
+		- CRUD layout for an event
+		- the layout is the map of the stage, path, table, chair
+		- each table has a name
+		- each chair has number 1 to total chair in table
+		- administrator should be able edit the layout and show the layout as a map (zoom able)
+	- role management
+		- CRUD role
+		- fields (name)
+	- access management
+		- CRUD access
+		- fields (role, menu)
+	- assets management
+		- read all assets
+	- landing page management
+		- update hero, overview, portfolio, pricelist, contact info
+		- preview the landing page
+	- reports:
+		- guess book
+		- financial
+		- assets
+		- bridesmaid performance
+2. frontend:
+	- login
+	- logout
+	- assign seat:
+		- first menu to display after login
+		- display all the guess on the current event (get the current event by date, bridesmaid id, and time)
+		- bridesmaid find guess name (display all the informations such as : table name, pax) -> press seat
+		- only leader can move guess to another table
+	- upcoming event
+		- display all upcoming event that has been asigned to the bridesmaid
+		- add to calendar feature
+	- book event:
+		- display all new event that still doesnt have enough bridesmaid
+		- add one button to show the status
+		- status (booked, assigned, closed)
+	- map
+		- display the map with map view (zoom able)
+		- show current chair status (seated or free)
+	- attendance
+		- take a photo of the guess
+		- scan qr
+		- choose angpao type (angpao, cinciu, no angpao)
+		- show guess number by order
+3. landing page:
+	- single page landing page
+	- consist of hero, overview, portfolio, pricelist, contact info
+	- all of the content can be edited by admin from the backend
+
+the roles are:
+1. admin (access all the administrator and frontend menu)
+2. leader (access all the frontend menu and layout management menu)
+3. bridesmaid (access all the frontend menu)
+4. dynamically change including the accessible menu
+
+frontend flow:
+	show login page with attendance button option.
+	if login form filled correctly then
+		show current event
+	else if attendance button clicked then
+		show guess search and qr scanner -> angpao type -> show number
+
+rules:
+1. price in rupiah
+2. time in GMT+7

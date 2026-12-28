@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ann Pagar Ayu — Attendance &amp; Check-In</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#f2eee0",
+            "on-error-container": "#742410",
+            "primary-container": "#e6e1df",
+            "inverse-surface": "#0f0e0b",
+            "primary-dim": "#545250",
+            "primary-fixed": "#e6e1df",
+            "secondary-container": "#f8dec4",
+            "on-primary-fixed-variant": "#5d5b59",
+            "background": "#fffbff",
+            "on-surface-variant": "#666559",
+            "error-container": "#fe8b70",
+            "tertiary-dim": "#6a543c",
+            "outline": "#838174",
+            "on-primary-fixed": "#413f3e",
+            "secondary-dim": "#675541",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed-variant": "#6d583f",
+            "surface-container-highest": "#ece8d9",
+            "on-tertiary-container": "#634e36",
+            "on-secondary-fixed": "#4d3c2a",
+            "inverse-on-surface": "#9f9d97",
+            "on-error": "#ffffff",
+            "on-secondary-fixed-variant": "#6b5844",
+            "on-tertiary": "#ffffff",
+            "error-dim": "#5c1202",
+            "on-tertiary-fixed": "#4f3c25",
+            "on-primary": "#fcf7f4",
+            "surface-bright": "#fffbff",
+            "surface-tint": "#605e5c",
+            "error": "#a54731",
+            "on-surface": "#39382e",
+            "secondary-fixed": "#f8dec4",
+            "tertiary-fixed-dim": "#edcfb1",
+            "tertiary-fixed": "#fcddbe",
+            "on-background": "#39382e",
+            "inverse-primary": "#ffffff",
+            "surface-container": "#f7f3e8",
+            "tertiary": "#776048",
+            "tertiary-container": "#fcddbe",
+            "secondary-fixed-dim": "#e9d0b7",
+            "on-secondary-container": "#604f3b",
+            "surface-variant": "#ece8d9",
+            "secondary": "#74614c",
+            "outline-variant": "#bcb9ab",
+            "on-secondary": "#ffffff",
+            "primary-fixed-dim": "#d8d3d1",
+            "surface-container-low": "#fdf9f0",
+            "surface-dim": "#e6e3d1",
+            "primary": "#605e5c",
+            "on-primary-container": "#535150",
+            "surface": "#fffbff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Montserrat"],
+            "display": ["Montserrat"],
+            "body": ["Plus Jakarta Sans"],
+            "label": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container text-on-surface font-body antialiased min-h-screen pb-28 md:pb-12">
+<!-- TopAppBar (Shared Component) -->
+<header class="sticky top-0 z-40 bg-surface-container-low dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-4 py-3 max-w-5xl mx-auto">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-on-surface dark:text-inverse-primary" data-icon="spa">spa</span>
+<span class="font-headline font-extrabold text-xl tracking-tight text-on-surface dark:text-inverse-primary">Ann</span>
+</div>
+<!-- Desktop Navigation Cluster -->
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1">
+<a class="px-3 py-1.5 rounded-xl font-body font-medium text-sm text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-dim active:scale-95 transition-all duration-150" href="#seat">Seat</a>
+<a class="px-3 py-1.5 rounded-xl font-body font-medium text-sm text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-dim active:scale-95 transition-all duration-150" href="#map">Map</a>
+<a class="px-3 py-1.5 rounded-xl font-body font-semibold text-sm bg-secondary-container text-on-secondary-container active:scale-95 transition-all duration-150" href="#attendance">Attendance</a>
+<a class="px-3 py-1.5 rounded-xl font-body font-medium text-sm text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-dim active:scale-95 transition-all duration-150" href="#events">Events</a>
+</nav>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface text-xs font-semibold hover:bg-surface-container dark:hover:bg-surface-dim active:scale-95 transition-all duration-150" type="button">
+<span>Leader</span>
+</button>
+</div>
+</header>
+<main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+<!-- 1. Compact Top Header: Attendance Title, Active Event & Sync Chip -->
+<section class="flex items-start justify-between gap-3 pt-1">
+<div>
+<h1 class="font-headline font-extrabold text-2xl tracking-tight text-inverse-surface leading-tight">Attendance</h1>
+<p class="text-xs font-medium tracking-widest uppercase text-on-surface-variant mt-0.5">Kevin &amp; Nadya Wedding</p>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/60 shadow-sm shrink-0">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="text-xs font-medium text-on-surface-variant">Synced</span>
+</div>
+</section>
+<!-- 2. Step 1 — Guest Photo Capture Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-4 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold tracking-widest uppercase text-secondary">Step 1 — Guest Photo</span>
+<span class="text-xs font-medium text-on-surface-variant">Non-blocking</span>
+</div>
+<div class="flex items-center gap-3.5">
+<div class="relative w-16 h-16 rounded-xl overflow-hidden bg-surface-container-high border border-outline-variant/50 shrink-0">
+<img class="w-full h-full object-cover" data-alt="A warm candid portrait of an elegantly dressed wedding guest couple smiling at a luxury reception entrance, soft ambient ballroom lighting with warm cream and champagne tones, editorial wedding hospitality photography, crisp focus, natural skin tones, subtle bokeh background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDErePckAHMGW_fSzifrCcQ5w7V_dcFaMznxPx3ausI6RQA_VHB4w3CRXY0eAh4FV1lr6YEGN_KS9lJzu6OK3rHH16g00lNyycNGW_QeOpMgG-djRNI42mktW_udxSY2Qt3HoOdti8pM_J49b2F0w_OIH5geesYVNRYCUMqQ5Vxdwk_pHVKsHGc6maoAlizAIoL7l6Fx2NnKX04Te5X6RWSPJmcMex_GCJQz2qKNLIvGSYcQ83ewGZMaSbvY5an9pk"/>
+</div>
+<div class="flex-1 min-w-0 space-y-1.5">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-semibold">
+<span class="material-symbols-outlined text-sm" data-icon="cloud_upload">cloud_upload</span>
+<span>Uploading in background...</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-snug">
+            Continue check-in now. <button class="underline font-medium text-secondary hover:text-on-surface" type="button">Retry</button> if stalled.
+          </p>
+</div>
+<button aria-label="Retake guest photo" class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-2 rounded-xl border border-outline-variant/70 bg-surface-container-low text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="photo_camera">photo_camera</span>
+<span class="text-[10px] font-semibold">Retake</span>
+</button>
+</div>
+</section>
+<!-- 3. Step 2 — Identify Guest Section -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-4 shadow-sm space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold tracking-widest uppercase text-secondary">Step 2 — Identify Guest</span>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-secondary/50 bg-surface-container-low text-on-surface text-xs font-semibold hover:bg-secondary-container/40 active:scale-95 transition-all duration-150 min-h-[36px]" type="button">
+<span>+ Add Walk-In Guest</span>
+</button>
+</div>
+<!-- Prominent Obsidian Black Scan QR Code Button -->
+<button class="w-full min-h-[48px] flex items-center justify-center gap-2.5 rounded-xl bg-inverse-surface text-inverse-primary font-headline font-bold text-sm tracking-tight shadow-sm hover:opacity-95 active:scale-[0.99] transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="qr_code_scanner">qr_code_scanner</span>
+<span>Scan QR Code</span>
+</button>
+<!-- Search Input -->
+<div class="relative">
+<span class="material-symbols-outlined text-on-surface-variant text-xl absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/70 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary" placeholder="Search guest name or phone..." type="search" value="Clarissa Tan"/>
+</div>
+<!-- Matched Guest Card -->
+<div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container-low border border-secondary/40">
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline font-bold text-base text-inverse-surface truncate">Clarissa Tan</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-semibold">Matched</span>
+</div>
+<p class="text-xs font-medium text-on-surface-variant mt-0.5">Clarissa Tan • Family • 2 pax • Table B1</p>
+</div>
+<span class="material-symbols-outlined text-secondary shrink-0" data-icon="check_circle">check_circle</span>
+</div>
+</section>
+<!-- 4. Step 3 — Arrival & Gift Type Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-4 shadow-sm space-y-4">
+<span class="block text-xs font-semibold tracking-widest uppercase text-secondary">Step 3 — Arrival &amp; Gift Type</span>
+<!-- Arrived Pax Stepper -->
+<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface-container-low border border-outline-variant/50">
+<div>
+<p class="text-sm font-semibold text-on-surface">Arrived Pax</p>
+<p class="text-xs text-on-surface-variant">Expected: 2 pax</p>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="Decrease arrived pax" class="w-11 h-11 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface flex items-center justify-center hover:bg-surface-container active:scale-95 transition-all" id="pax-minus" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="remove">remove</span>
+</button>
+<div class="min-w-[72px] text-center">
+<span class="font-headline font-bold text-lg tabular-nums text-inverse-surface" id="pax-count">2</span>
+<span class="text-xs font-medium text-on-surface-variant"> / 2 pax</span>
+</div>
+<button aria-label="Increase arrived pax" class="w-11 h-11 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface flex items-center justify-center hover:bg-surface-container active:scale-95 transition-all" id="pax-plus" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- Segmented Pill Buttons for Angpao Type -->
+<div>
+<p class="text-xs font-medium text-on-surface-variant mb-2">Gift Type</p>
+<div aria-label="Gift Type" class="grid grid-cols-3 gap-2" role="radiogroup">
+<button class="gift-pill min-h-[44px] px-3 py-2.5 rounded-full bg-inverse-surface text-inverse-primary font-semibold text-sm transition-all active:scale-95" data-gift="Angpao" type="button">
+            Angpao
+          </button>
+<button class="gift-pill min-h-[44px] px-3 py-2.5 rounded-full bg-surface-container-low border border-outline-variant/70 text-on-surface font-medium text-sm hover:bg-surface-container transition-all active:scale-95" data-gift="Cinciu" type="button">
+            Cinciu
+          </button>
+<button class="gift-pill min-h-[44px] px-3 py-2.5 rounded-full bg-surface-container-low border border-outline-variant/70 text-on-surface font-medium text-sm hover:bg-surface-container transition-all active:scale-95" data-gift="No Angpao" type="button">
+            No Angpao
+          </button>
+</div>
+</div>
+</section>
+<!-- 5. Prominent Queue Number Preview & Save Check-In CTA -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-4 shadow-sm space-y-3">
+<div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50">
+<div>
+<p class="text-[11px] font-semibold tracking-widest uppercase text-on-surface-variant">Queue Number</p>
+<p class="text-xs text-on-surface-variant">Auto-assigned on save</p>
+</div>
+<span class="font-headline font-extrabold text-3xl tracking-tight tabular-nums text-inverse-surface">#016</span>
+</div>
+<button class="w-full min-h-[52px] rounded-xl bg-inverse-surface text-inverse-primary font-headline font-bold text-base tracking-tight shadow-sm hover:opacity-95 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-2" id="save-checkin-btn" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="how_to_reg">how_to_reg</span>
+<span>Save Check-In</span>
+</button>
+</section>
+</main>
+<!-- Toast Feedback -->
+<div class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-inverse-surface text-inverse-primary text-xs font-semibold shadow-lg" id="checkin-toast">
+    Check-in saved for Clarissa Tan (#016)
+  </div>
+<!-- 6. BottomNavBar (Shared Component - Mobile Only) -->
+<nav aria-label="Bottom Navigation" class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-low dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-inverse-on-surface px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-primary active:scale-95 transition-all duration-150" href="#seat">
+<span class="material-symbols-outlined text-xl" data-icon="event_seat">event_seat</span>
+<span class="font-body font-medium text-xs tracking-wide mt-0.5">Seat</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-inverse-on-surface px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-primary active:scale-95 transition-all duration-150" href="#map">
+<span class="material-symbols-outlined text-xl" data-icon="map">map</span>
+<span class="font-body font-medium text-xs tracking-wide mt-0.5">Map</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-xl px-3 py-1.5 font-semibold active:scale-95 transition-all duration-150" href="#attendance">
+<span class="material-symbols-outlined text-xl" data-icon="how_to_reg">how_to_reg</span>
+<span class="font-body font-medium text-xs tracking-wide mt-0.5">Attendance</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-inverse-on-surface px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-primary active:scale-95 transition-all duration-150" href="#events">
+<span class="material-symbols-outlined text-xl" data-icon="calendar_month">calendar_month</span>
+<span class="font-body font-medium text-xs tracking-wide mt-0.5">Events</span>
+</a>
+</nav>
+<script>
+    (function () {
+      let pax = 2;
+      const paxCountEl = document.getElementById('pax-count');
+      document.getElementById('pax-minus').addEventListener('click', () => {
+        if (pax > 1) {
+          pax -= 1;
+          paxCountEl.textContent = pax;
+        }
+      });
+      document.getElementById('pax-plus').addEventListener('click', () => {
+        if (pax < 2) {
+          pax += 1;
+          paxCountEl.textContent = pax;
+        }
+      });
+
+      const giftPills = document.querySelectorAll('.gift-pill');
+      giftPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          giftPills.forEach((p) => {
+            p.className = 'gift-pill min-h-[44px] px-3 py-2.5 rounded-full bg-surface-container-low border border-outline-variant/70 text-on-surface font-medium text-sm hover:bg-surface-container transition-all active:scale-95';
+          });
+          pill.className = 'gift-pill min-h-[44px] px-3 py-2.5 rounded-full bg-inverse-surface text-inverse-primary font-semibold text-sm transition-all active:scale-95';
+        });
+      });
+
+      const saveBtn = document.getElementById('save-checkin-btn');
+      const toast = document.getElementById('checkin-toast');
+      saveBtn.addEventListener('click', () => {
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2500);
+      });
+    })();
+  </script>
+</body></html>
