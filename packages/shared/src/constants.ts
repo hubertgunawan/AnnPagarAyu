@@ -10,7 +10,7 @@ export type EventStatus = (typeof EVENT_STATUSES)[number];
 export const GUEST_TAGS = ['VIP', 'Family', 'Vendor', 'Regular'] as const;
 export type GuestTag = (typeof GUEST_TAGS)[number];
 
-export const ANGPAO_TYPES = ['angpao', 'cinciu', 'no_angpao'] as const;
+export const ANGPAO_TYPES = ['angpao', 'cingciu', 'no_angpao'] as const;
 export type AngpaoType = (typeof ANGPAO_TYPES)[number];
 
 export const PHOTO_STATUSES = ['pending', 'uploaded', 'failed', 'none'] as const;

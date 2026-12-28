@@ -34,7 +34,7 @@ Ann Pagar Ayu is a web application for managing wedding, engagement, and birthda
 - Accessible **only after login**.
 - **Async Photo Upload (Non-blocking):**
   - Take the guest photo first, compress it client-side, and start uploading in the background.
-  - Allow the bridesmaid to immediately continue with QR scan / guest search and selecting `angpao` type (`angpao`, `cinciu`, `no_angpao`) while the photo uploads.
+  - Allow the bridesmaid to immediately continue with QR scan / guest search and selecting `angpao` type (`angpao`, `cingciu`, `no_angpao`) while the photo uploads.
   - **Do not** block saving the check-in record on the image upload completing.
   - Store `photo_status` (`pending`, `uploaded`, `failed`) alongside `photo_url` so failed uploads can be retried without losing attendance data.
 - **Atomic Queue Numbering:** Generate the guest check-in sequence number inside a database transaction or with row-level locking to prevent duplicate numbers during concurrent scans.
@@ -116,7 +116,7 @@ Compute performance strictly from tracked operational records:
 - Upcoming Events: List assigned upcoming events + Add to Calendar
 - Book Event: Request available slots (`booked`, `assigned`, `closed`)
 - Map View: Read-only zoomable map showing empty vs. seated/reserved chairs
-- Attendance (post-login): Photo capture (async upload) -> QR scan / guest search -> Angpao type (`angpao`, `cinciu`, `no_angpao`) -> Queue number display
+- Attendance (post-login): Photo capture (async upload) -> QR scan / guest search -> Angpao type (`angpao`, `cingciu`, `no_angpao`) -> Queue number display
 
 ### Landing Page
 - Single-page layout: `hero`, `overview`, `portfolio`, `pricelist`, `contact info` (all driven by CMS data)

@@ -193,7 +193,7 @@ async function verifyGuestBookShare() {
       body: JSON.stringify({
         guestId: guestB.id,
         arrivedPax: 2,
-        angpaoType: 'cinciu',
+        angpaoType: 'cingciu',
       }),
     });
     assert.equal(checkInBRes.status, 200);

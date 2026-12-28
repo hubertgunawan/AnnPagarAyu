@@ -661,7 +661,7 @@ export function PublicGuestBookPage() {
                 <span className="text-sm font-semibold text-outline"> Angpao</span>
               </p>
               <p className="text-xs text-on-surface-variant tabular-nums">
-                {summary.cinciuCount ?? 0} Cinciu | {summary.noAngpaoCount ?? 0} No Angpao
+                {summary.cingciuCount ?? 0} Cingciu | {summary.noAngpaoCount ?? 0} No Angpao
               </p>
             </div>
           )}

@@ -7,7 +7,7 @@
 | **Status** | Draft — Ready for Implementation |
 | **Date** | 2026-12-28 |
 | **Stack** | Vite (React + TypeScript) · Node.js + Express (TypeScript) · PostgreSQL · Drizzle ORM |
-| **UI Language** | English (with IDR currency, `WIB` / `GMT+7` timezone, and domain terms `angpao`, `cinciu`, `no_angpao`) |
+| **UI Language** | English (with IDR currency, `WIB` / `GMT+7` timezone, and domain terms `angpao`, `cingciu`, `no_angpao`) |
 
 ---
 
@@ -139,7 +139,7 @@ Requires login (`bridesmaid`, `leader`, or `admin`).
    - Authenticated mobile-optimized check-in workflow designed for fast reception queues:
      1. **Take Guest Photo (Non-blocking):** Captures photo from device camera, compresses client-side (e.g., max width 1280px, JPEG/WebP ~75% quality), and immediately starts uploading in the background. Creates/updates the check-in record with `photo_status = 'pending'`.
      2. **Identify Guest:** Scan guest's QR code via camera **or** search by guest name/phone **or** tap **Add Walk-In Guest** (quick-add modal: `name`, `total_pax`, optional `phone_number`, optional `tag`; auto-generates a unique QR code).
-     3. **Arrival Count & Angpao Type:** Confirm `arrived_pax` (defaults to `total_pax`, editable for partial arrival) and select `angpao_type`: `angpao`, `cinciu`, or `no_angpao`.
+     3. **Arrival Count & Angpao Type:** Confirm `arrived_pax` (defaults to `total_pax`, editable for partial arrival) and select `angpao_type`: `angpao`, `cingciu`, or `no_angpao`.
      4. **Save & Queue Number Display:** Immediately commits the check-in record **without waiting for the photo upload to finish**. Returns and displays a large, clear **queue number** (`#001`, `#002`, ...) generated atomically inside a PostgreSQL transaction.
    - **Background Photo Status:** Updates `photo_status` to `uploaded` (with `photo_url`) on success or `failed` on error. Failed uploads appear in a retry banner/list so staff can retry without losing attendance data.
    - **Partial Arrival Re-check-in:** If a guest who already checked in with `arrived_pax < total_pax` returns with additional members, staff can update `arrived_pax` (capped or warned if exceeding `total_pax`) while keeping the guest's original `queue_number`.
@@ -214,7 +214,7 @@ One unique, unguessable share link per event, managed exclusively by `admin` (no
 - **Bride Experience (Mobile-first & Branded):**
   - Styled to match [logo.jpg](file:///d:/Antigravity/Ann/logo.jpg) warm cream identity.
   - **Header:** Event name, restaurant, date/time (`WIB`).
-  - **Summary Cards:** Total invited vs. arrived pax (`%`), walk-in count, and (when `show_angpao` is enabled) counts for `angpao`, `cinciu`, and `no_angpao`.
+  - **Summary Cards:** Total invited vs. arrived pax (`%`), walk-in count, and (when `show_angpao` is enabled) counts for `angpao`, `cingciu`, and `no_angpao`.
   - **List / Table View:** Search by guest name, filter by tag, arrival status (`Arrived`, `Partial`, `Not yet`), or `angpao_type`. Shows queue `#`, table name, `arrived_pax / total_pax`, check-in time (`WIB`), and photo thumbnail.
   - **Gallery View:** Clean photo grid with lightbox viewer for post-event keepsake browsing.
   - **Exports & Downloads (Always Enabled on Valid Link):** Export **CSV**, **Print** view (`window.print()`), and **save/download individual guest photos**.
@@ -230,7 +230,7 @@ All primary keys are `UUID` (`DEFAULT gen_random_uuid()`). All timestamps are `T
 - `user_role`: `'admin'`, `'leader'`, `'bridesmaid'`
 - `event_type`: `'wedding'`, `'engagement'`, `'birthday'`
 - `event_status`: `'draft'`, `'open'`, `'assigned'`, `'completed'`, `'cancelled'`
-- `angpao_type`: `'angpao'`, `'cinciu'`, `'no_angpao'`
+- `angpao_type`: `'angpao'`, `'cingciu'`, `'no_angpao'`
 - `photo_status`: `'pending'`, `'uploaded'`, `'failed'`, `'none'`
 - `purchase_type`: `'asset'`, `'non_asset'`
 - `asset_status`: `'available'`, `'in_use'`, `'broken'`

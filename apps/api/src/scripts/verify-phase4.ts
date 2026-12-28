@@ -257,7 +257,7 @@ async function verifyPhase4() {
           body: JSON.stringify({
             guestId,
             arrivedPax: idx === 0 ? 1 : 2, // Guest 1 partial arrival (1 / 3)
-            angpaoType: idx % 2 === 0 ? 'angpao' : 'cinciu',
+            angpaoType: idx % 2 === 0 ? 'angpao' : 'cingciu',
             photoPending: idx === 0,
           }),
         }).then(async (r) => {

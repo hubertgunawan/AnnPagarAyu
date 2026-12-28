@@ -72,7 +72,7 @@ i have a bridesmaid management system project named Ann Pagar Ayu. in this proje
 	- attendance
 		- take a photo of the guess
 		- scan qr
-		- choose angpao type (angpao, cinciu, no angpao)
+		- choose angpao type (angpao, cingciu, no angpao)
 		- show guess number by order
 3. landing page:
 	- single page landing page

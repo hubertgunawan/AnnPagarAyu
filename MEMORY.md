@@ -5,7 +5,7 @@ Last updated: 2026-12-28
 ## 1. Project & Workflow Preferences
 - **Stack:** npm workspaces monorepo with Vite + React + TypeScript + Tailwind CSS (`apps/web`), Node.js + Express + TypeScript (`apps/api`), PostgreSQL 19 + Drizzle ORM, and shared Zod schemas/formatters (`packages/shared`).
 - **Active rules:** `Agents.md` product/architecture guardrails, `antislop` (`during` mode — no em dashes in UI copy, no dead links/fake stats, WCAG contrast, keyboard/focus/cursor accessibility, honest UI states), `ponytail` (`full` level — smallest complete change, zero bloat, one-line comments only for why).
-- **UI language & formats:** English UI, Indonesian Rupiah integers (`Rp 1.500.000`, stored as `BIGINT`), `Asia/Jakarta` (`WIB` / `GMT+7`) display and day-boundary queries (stored in UTC `TIMESTAMPTZ`), domain terms `angpao`, `cinciu`, `no_angpao`.
+- **UI language & formats:** English UI, Indonesian Rupiah integers (`Rp 1.500.000`, stored as `BIGINT`), `Asia/Jakarta` (`WIB` / `GMT+7`) display and day-boundary queries (stored in UTC `TIMESTAMPTZ`), domain terms `angpao`, `cingciu`, `no_angpao`.
 
 ## 2. Completed Milestones
 
@@ -103,7 +103,7 @@ Last updated: 2026-12-28
 ### Phase 4 — Field Operations Frontend (Completed & Verified)
 - **Dependencies (`@ann/web`):** Added pure-JS `jsqr` for client-side camera QR code decoding with `BarcodeDetector` fast-path and manual QR entry fallback.
 - **Shared (`@ann/shared`):**
-  - Added constants: `ANGPAO_TYPES` (`angpao`, `cinciu`, `no_angpao`) and `PHOTO_STATUSES` (`pending`, `uploaded`, `failed`, `none`).
+  - Added constants: `ANGPAO_TYPES` (`angpao`, `cingciu`, `no_angpao`) and `PHOTO_STATUSES` (`pending`, `uploaded`, `failed`, `none`).
   - Added Zod schemas & types: `walkInGuestSchema`, `checkInGuestSchema`, `updatePhotoStatusSchema`, `seatGuestSchema`, `moveGuestSchema`.
 - **API (`@ann/api`):**
   - `lib/ics.ts` — RFC 5545 `.ics` generator with `Asia/Jakarta` (`WIB` / `+0700`) `VTIMEZONE`, CRLF endings, and escaped text fields.

@@ -412,8 +412,8 @@ publicGuestBookShareRouter.get('/:token', async (req, res) => {
     angpaoCount: options.showAngpao
       ? allGuests.filter((g) => g.angpaoType === 'angpao').length
       : null,
-    cinciuCount: options.showAngpao
-      ? allGuests.filter((g) => g.angpaoType === 'cinciu').length
+    cingciuCount: options.showAngpao
+      ? allGuests.filter((g) => g.angpaoType === 'cingciu').length
       : null,
     noAngpaoCount: options.showAngpao
       ? allGuests.filter((g) => g.angpaoType === 'no_angpao').length

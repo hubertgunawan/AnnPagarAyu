@@ -212,7 +212,7 @@ All generated Stitch prototypes have been downloaded to [`design/stitch/`](file:
 | **Admin Dashboard** | [admin-dashboard.html](file:///d:/Antigravity/Ann/design/stitch/admin-dashboard.html) | Desktop | `5ef258cd88ac47c5af46f4a22f5f2991` | Fixed sidebar, WIB header, 4 KPI cards (`tabular-nums`), upcoming events table, pending bookings & failed photo retry |
 | **Layout Editor** | [admin-layout-editor.html](file:///d:/Antigravity/Ann/design/stitch/admin-layout-editor.html) | Desktop | `503fdd38ba18492dafe903b0c615cc0c` | Top toolbar w/ preload & zoom, slim tool palette, `2000 × 2000` dotted canvas, right inspector & guest pre-assign |
 | **Assign Seat** | [field-assign-seat.html](file:///d:/Antigravity/Ann/design/stitch/field-assign-seat.html) | Mobile | `00967114a3054fc2a6bac346c1172184` | Active event header, search + filter chips, partial/checked-in/seated guest cards, `Seat` & `Move`, bottom tab bar |
-| **Attendance & Check-In** | [field-attendance.html](file:///d:/Antigravity/Ann/design/stitch/field-attendance.html) | Mobile | `829a98d617bd400bb91a3c8088ce25ea` | Non-blocking background photo upload card, QR scan + search + walk-in quick-add, pax stepper, `Angpao`/`Cinciu`/`No Angpao`, `#016` queue strip |
+| **Attendance & Check-In** | [field-attendance.html](file:///d:/Antigravity/Ann/design/stitch/field-attendance.html) | Mobile | `829a98d617bd400bb91a3c8088ce25ea` | Non-blocking background photo upload card, QR scan + search + walk-in quick-add, pax stepper, `Angpao`/`Cingciu`/`No Angpao`, `#016` queue strip |
 
 ---
 

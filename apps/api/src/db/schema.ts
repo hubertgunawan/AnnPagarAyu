@@ -25,7 +25,7 @@ export const eventStatusEnum = pgEnum('event_status', [
   'completed',
   'cancelled',
 ]);
-export const angpaoTypeEnum = pgEnum('angpao_type', ['angpao', 'cinciu', 'no_angpao']);
+export const angpaoTypeEnum = pgEnum('angpao_type', ['angpao', 'cingciu', 'no_angpao']);
 export const photoStatusEnum = pgEnum('photo_status', ['pending', 'uploaded', 'failed', 'none']);
 export const purchaseTypeEnum = pgEnum('purchase_type', ['asset', 'non_asset']);
 export const assetStatusEnum = pgEnum('asset_status', ['available', 'in_use', 'broken']);

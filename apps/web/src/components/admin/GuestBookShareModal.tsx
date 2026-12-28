@@ -476,7 +476,7 @@ export function GuestBookShareModal({
                     Show angpao records
                   </span>
                   <span className="block text-xs text-on-surface-variant">
-                    Displays angpao, cinciu, and no angpao tags, summary counts, and CSV column.
+                    Displays angpao, cingciu, and no angpao tags, summary counts, and CSV column.
                   </span>
                 </div>
               </label>

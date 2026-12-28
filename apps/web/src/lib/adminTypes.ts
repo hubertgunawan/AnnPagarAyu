@@ -399,7 +399,7 @@ export const ATTENDANCE_STATUS_LABELS: Record<BridesmaidAttendanceStatus, string
 
 export const ANGPAO_TYPE_LABELS: Record<AngpaoType, string> = {
   angpao: 'Angpao',
-  cinciu: 'Cinciu',
+  cingciu: 'Cingciu',
   no_angpao: 'No Angpao',
 };
 
@@ -464,7 +464,7 @@ export interface GuestBookReportResponse {
     seatedCount: number;
     walkInCount: number;
     angpaoCount: number;
-    cinciuCount: number;
+    cingciuCount: number;
     noAngpaoCount: number;
     photoUploadedCount: number;
     photoFailedCount: number;
@@ -635,7 +635,7 @@ export interface PublicGuestBookResponse {
     walkInCount: number;
     photoCount: number;
     angpaoCount: number | null;
-    cinciuCount: number | null;
+    cingciuCount: number | null;
     noAngpaoCount: number | null;
   };
   filteredCount: number;

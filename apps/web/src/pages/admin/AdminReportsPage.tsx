@@ -750,8 +750,8 @@ export function AdminReportsPage() {
               />
               <KpiCard
                 label="Angpao Breakdown"
-                value={`${gbData.summary.angpaoCount} / ${gbData.summary.cinciuCount} / ${gbData.summary.noAngpaoCount}`}
-                hint="Angpao / Cinciu / None"
+                value={`${gbData.summary.angpaoCount} / ${gbData.summary.cingciuCount} / ${gbData.summary.noAngpaoCount}`}
+                hint="Angpao / Cingciu / None"
               />
               <KpiCard
                 label="Attendance Photos"

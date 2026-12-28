@@ -120,7 +120,7 @@ export interface PendingPhotoUpload {
 
 export const ANGPAO_LABELS: Record<AngpaoType, string> = {
   angpao: 'Angpao',
-  cinciu: 'Cinciu',
+  cingciu: 'Cingciu',
   no_angpao: 'No Angpao',
 };
 

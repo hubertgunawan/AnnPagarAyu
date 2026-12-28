@@ -128,7 +128,7 @@ reportsRouter.get('/guest-book', async (req, res) => {
     seatedCount: filtered.filter((g) => g.seatedAt !== null).length,
     walkInCount: filtered.filter((g) => g.isWalkIn).length,
     angpaoCount: filtered.filter((g) => g.angpaoType === 'angpao').length,
-    cinciuCount: filtered.filter((g) => g.angpaoType === 'cinciu').length,
+    cingciuCount: filtered.filter((g) => g.angpaoType === 'cingciu').length,
     noAngpaoCount: filtered.filter((g) => g.angpaoType === 'no_angpao').length,
     photoUploadedCount: filtered.filter((g) => g.photoStatus === 'uploaded').length,
     photoFailedCount: filtered.filter((g) => g.photoStatus === 'failed').length,
