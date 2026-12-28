@@ -197,6 +197,12 @@ export function FieldAttendancePage() {
     const trimmed = code.trim();
     const matched = guests.find((g) => g.qrCode.toLowerCase() === trimmed.toLowerCase());
     if (matched) {
+      if (matched.checkedInAt !== null && matched.arrivedPax >= matched.totalPax) {
+        setQrNotice(
+          `${matched.name} is already checked in (${formatQueueNumber(matched.queueNumber)}).`
+        );
+        return;
+      }
       selectGuest(matched);
       setSearch(matched.name);
       setQrNotice(`Matched ${matched.name} via QR code.`);
@@ -288,10 +294,15 @@ export function FieldAttendancePage() {
     setAngpaoType('angpao');
   }
 
+  const pendingGuests = useMemo(
+    () => guests.filter((g) => g.checkedInAt === null || g.arrivedPax < g.totalPax),
+    [guests]
+  );
+
   const matchingGuests = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return guests.slice(0, 6);
-    return guests
+    if (!q) return pendingGuests.slice(0, 6);
+    return pendingGuests
       .filter(
         (g) =>
           g.name.toLowerCase().includes(q) ||
@@ -299,7 +310,7 @@ export function FieldAttendancePage() {
           g.tag.toLowerCase().includes(q)
       )
       .slice(0, 8);
-  }, [guests, search]);
+  }, [pendingGuests, search]);
 
   const currentGuestUpload = selectedGuest ? uploads[selectedGuest.id] : undefined;
   const activeUploadList = Object.values(uploads).filter((u) => u.status === 'uploading');
@@ -644,7 +655,9 @@ export function FieldAttendancePage() {
                 <div className="max-h-56 overflow-y-auto divide-y divide-sand/60 border border-sand rounded-xl">
                   {matchingGuests.length === 0 ? (
                     <p className="px-3 py-4 text-xs text-center text-on-surface-variant">
-                      No matching guests found. Use + Add Walk-In to create a new record.
+                      {!search.trim() && guests.length > 0 && pendingGuests.length === 0
+                        ? 'All expected guests have checked in. Use + Add Walk-In for additional arrivals.'
+                        : 'No matching pending guests found. Use + Add Walk-In to create a new record.'}
                     </p>
                   ) : (
                     matchingGuests.map((guest) => (
@@ -663,9 +676,9 @@ export function FieldAttendancePage() {
                             {guest.tableLabel ? ` · ${guest.tableLabel}` : ''}
                           </p>
                         </div>
-                        {guest.queueNumber !== null ? (
+                        {guest.checkedInAt !== null && guest.arrivedPax < guest.totalPax ? (
                           <span className="text-xs font-bold text-status-warning tabular-nums shrink-0">
-                            {formatQueueNumber(guest.queueNumber)}
+                            Partial {guest.arrivedPax}/{guest.totalPax} · {formatQueueNumber(guest.queueNumber)}
                           </span>
                         ) : (
                           <span className="text-xs font-semibold text-secondary shrink-0">Select</span>
