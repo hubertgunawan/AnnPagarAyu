@@ -111,32 +111,39 @@ async function loadLayoutPayload(eventId: string) {
 
   const elementMap = new Map(elements.map((el) => [el.id, el]));
   const guestSeatsMap = new Map<string, string[]>();
-  const guestTableMap = new Map<string, string | null>();
+  const guestTableLabelsMap = new Map<string, Set<string>>();
 
   for (const sa of rawSeatAssignments) {
     const existing = guestSeatsMap.get(sa.guestId) ?? [];
     existing.push(sa.chairElementId);
     guestSeatsMap.set(sa.guestId, existing);
 
-    if (!guestTableMap.has(sa.guestId)) {
-      const chair = elementMap.get(sa.chairElementId);
-      const parentTable = chair?.parentTableId ? elementMap.get(chair.parentTableId) : null;
-      guestTableMap.set(sa.guestId, parentTable?.label ?? null);
-    }
+    const chair = elementMap.get(sa.chairElementId);
+    const label = chair?.parentTableId
+      ? (elementMap.get(chair.parentTableId)?.label ?? 'Table')
+      : 'Standalone';
+    const labels = guestTableLabelsMap.get(sa.guestId) ?? new Set<string>();
+    labels.add(label);
+    guestTableLabelsMap.set(sa.guestId, labels);
   }
 
-  const enrichedGuests = eventGuests.map((guest) => ({
-    id: guest.id,
-    name: guest.name,
-    totalPax: guest.totalPax,
-    arrivedPax: guest.arrivedPax,
-    phoneNumber: guest.phoneNumber,
-    tag: guest.tag,
-    checkedInAt: guest.checkedInAt,
-    seatedAt: guest.seatedAt,
-    chairElementIds: guestSeatsMap.get(guest.id) ?? [],
-    tableLabel: guestTableMap.get(guest.id) ?? null,
-  }));
+  const enrichedGuests = eventGuests.map((guest) => {
+    const labels = Array.from(guestTableLabelsMap.get(guest.id) ?? []).sort((a, b) =>
+      a.localeCompare(b)
+    );
+    return {
+      id: guest.id,
+      name: guest.name,
+      totalPax: guest.totalPax,
+      arrivedPax: guest.arrivedPax,
+      phoneNumber: guest.phoneNumber,
+      tag: guest.tag,
+      checkedInAt: guest.checkedInAt,
+      seatedAt: guest.seatedAt,
+      chairElementIds: guestSeatsMap.get(guest.id) ?? [],
+      tableLabel: labels.length > 0 ? labels.join(', ') : null,
+    };
+  });
 
   return {
     event,

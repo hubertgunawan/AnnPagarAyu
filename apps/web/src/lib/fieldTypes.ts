@@ -48,6 +48,13 @@ export interface UpcomingEventRecord {
   assignment: FieldAssignmentSummary | null;
 }
 
+export interface GuestSeatGroup {
+  tableElementId: string | null;
+  tableLabel: string;
+  chairElementIds: string[];
+  chairNumbers: number[];
+}
+
 export interface FieldGuestRecord {
   id: string;
   eventId: string;
@@ -72,6 +79,8 @@ export interface FieldGuestRecord {
   chairNumbers: number[];
   tableElementId: string | null;
   tableLabel: string | null;
+  seatGroups: GuestSeatGroup[];
+  isSplitSeating: boolean;
   createdAt: string;
   updatedAt: string;
 }

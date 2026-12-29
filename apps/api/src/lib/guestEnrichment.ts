@@ -4,11 +4,20 @@ import { type guests, layoutElements, seatAssignments, users } from '../db/schem
 
 export type GuestRow = typeof guests.$inferSelect;
 
+export interface GuestSeatGroup {
+  tableElementId: string | null;
+  tableLabel: string;
+  chairElementIds: string[];
+  chairNumbers: number[];
+}
+
 export interface EnrichedGuest extends GuestRow {
   chairElementIds: string[];
   chairNumbers: number[];
   tableElementId: string | null;
   tableLabel: string | null;
+  seatGroups: GuestSeatGroup[];
+  isSplitSeating: boolean;
   seatedByName: string | null;
   checkedInByName: string | null;
 }
@@ -84,14 +93,57 @@ export async function enrichEventGuests(
     const chairNumbers = sortedSeats
       .map((s) => s.chairNumber)
       .filter((n): n is number => n !== null);
-    const primaryTableId = sortedSeats.find((s) => s.parentTableId !== null)?.parentTableId ?? null;
+
+    const grouped = new Map<
+      string,
+      {
+        tableElementId: string | null;
+        tableLabel: string;
+        seats: Array<{ chairElementId: string; chairNumber: number | null }>;
+      }
+    >();
+
+    for (const s of sortedSeats) {
+      const key = s.parentTableId ?? '__standalone__';
+      const label = s.parentTableId ? (tableLabelMap.get(s.parentTableId) ?? 'Table') : 'Standalone';
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.seats.push({ chairElementId: s.chairElementId, chairNumber: s.chairNumber });
+      } else {
+        grouped.set(key, {
+          tableElementId: s.parentTableId,
+          tableLabel: label,
+          seats: [{ chairElementId: s.chairElementId, chairNumber: s.chairNumber }],
+        });
+      }
+    }
+
+    const seatGroups: GuestSeatGroup[] = Array.from(grouped.values())
+      .map((group) => {
+        const ordered = [...group.seats].sort((a, b) => (a.chairNumber ?? 0) - (b.chairNumber ?? 0));
+        return {
+          tableElementId: group.tableElementId,
+          tableLabel: group.tableLabel,
+          chairElementIds: ordered.map((item) => item.chairElementId),
+          chairNumbers: ordered
+            .map((item) => item.chairNumber)
+            .filter((n): n is number => n !== null),
+        };
+      })
+      .sort((a, b) => a.tableLabel.localeCompare(b.tableLabel));
+
+    const primaryTableId = seatGroups[0]?.tableElementId ?? null;
+    const tableLabel =
+      seatGroups.length > 0 ? seatGroups.map((group) => group.tableLabel).join(', ') : null;
 
     return {
       ...guest,
       chairElementIds,
       chairNumbers,
       tableElementId: primaryTableId,
-      tableLabel: primaryTableId ? (tableLabelMap.get(primaryTableId) ?? null) : null,
+      tableLabel,
+      seatGroups,
+      isSplitSeating: seatGroups.length > 1,
       seatedByName: guest.seatedBy ? (userNameMap.get(guest.seatedBy) ?? null) : null,
       checkedInByName: guest.checkedInBy ? (userNameMap.get(guest.checkedInBy) ?? null) : null,
     };

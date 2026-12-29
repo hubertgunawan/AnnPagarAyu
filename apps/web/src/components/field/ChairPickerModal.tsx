@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import type { EventLayoutResponse, LayoutElementRecord } from '../../lib/adminTypes';
 import { apiFetch } from '../../lib/api';
 import type { FieldGuestRecord } from '../../lib/fieldTypes';
-import { EmptyBlock, ErrorBlock, LoadingBlock } from '../admin/StateBlocks';
 import { Modal } from '../admin/Modal';
+import { EmptyBlock, ErrorBlock, LoadingBlock } from '../admin/StateBlocks';
 import { StatusBadge } from '../admin/StatusBadge';
+
+type SeatingMode = 'single' | 'separate';
 
 interface ChairPickerModalProps {
   open: boolean;
@@ -15,11 +17,14 @@ interface ChairPickerModalProps {
   onComplete: (updatedGuest: FieldGuestRecord) => void;
 }
 
+const STANDALONE_GROUP_ID = '__standalone__';
+
 interface TableGroup {
-  table: LayoutElementRecord;
+  id: string;
+  label: string;
+  isStandalone: boolean;
   chairs: LayoutElementRecord[];
   availableCount: number;
-  emptyChairs: LayoutElementRecord[];
 }
 
 export function ChairPickerModal({
@@ -33,6 +38,7 @@ export function ChairPickerModal({
   const [layoutData, setLayoutData] = useState<EventLayoutResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [seatingMode, setSeatingMode] = useState<SeatingMode>('single');
   const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
   const [selectedChairIds, setSelectedChairIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -50,8 +56,37 @@ export function ChairPickerModal({
       .then((res) => {
         if (!active) return;
         setLayoutData(res);
-        const tables = res.elements.filter((el) => el.type === 'table');
-        const initialTableId = guest.tableElementId ?? tables[0]?.id ?? null;
+
+        const occupied = new Map<string, string>();
+        for (const sa of res.seatAssignments) {
+          occupied.set(sa.chairElementId, sa.guestId);
+        }
+
+        const tables = res.elements
+          .filter((el) => el.type === 'table')
+          .sort((a, b) => (a.label ?? '').localeCompare(b.label ?? ''));
+        const standaloneChairs = res.elements.filter(
+          (el) => el.type === 'chair' && el.parentTableId === null
+        );
+
+        const anySingleTableFits = tables.some((table) => {
+          const openCount = res.elements.filter((el) => {
+            if (el.type !== 'chair' || el.parentTableId !== table.id) return false;
+            const occGuestId = occupied.get(el.id);
+            return !occGuestId || occGuestId === guest.id;
+          }).length;
+          return openCount >= guest.totalPax;
+        });
+
+        const shouldStartSeparate = guest.isSplitSeating || (!anySingleTableFits && (tables.length > 1 || standaloneChairs.length > 0));
+        setSeatingMode(shouldStartSeparate ? 'separate' : 'single');
+
+        if (shouldStartSeparate && guest.chairElementIds.length > 0) {
+          setSelectedChairIds(guest.chairElementIds);
+        }
+
+        const initialTableId =
+          guest.tableElementId ?? tables[0]?.id ?? (standaloneChairs.length > 0 ? STANDALONE_GROUP_ID : null);
         setSelectedTableId(initialTableId);
       })
       .catch((err) => {
@@ -82,28 +117,97 @@ export function ChairPickerModal({
       .filter((el) => el.type === 'table')
       .sort((a, b) => (a.label ?? '').localeCompare(b.label ?? ''));
 
-    return tables.map((table) => {
+    const groups: TableGroup[] = tables.map((table) => {
       const chairs = layoutData.elements
         .filter((el) => el.type === 'chair' && el.parentTableId === table.id)
         .sort((a, b) => (a.chairNumber ?? 0) - (b.chairNumber ?? 0));
 
-      const availableChairs = chairs.filter((c) => {
+      const availableCount = chairs.filter((c) => {
         const occ = occupiedByChair.get(c.id);
         return !occ || occ.guestId === guest.id;
-      });
-      const strictlyEmpty = chairs.filter((c) => !occupiedByChair.get(c.id));
+      }).length;
 
       return {
-        table,
+        id: table.id,
+        label: table.label || 'Table',
+        isStandalone: false,
         chairs,
-        availableCount: availableChairs.length,
-        emptyChairs: mode === 'move' ? availableChairs : strictlyEmpty.length > 0 ? strictlyEmpty : availableChairs,
+        availableCount,
       };
     });
-  }, [layoutData, guest, occupiedByChair, mode]);
+
+    const standaloneChairs = layoutData.elements
+      .filter((el) => el.type === 'chair' && el.parentTableId === null)
+      .sort((a, b) => (a.chairNumber ?? 0) - (b.chairNumber ?? 0));
+
+    if (standaloneChairs.length > 0) {
+      const availableCount = standaloneChairs.filter((c) => {
+        const occ = occupiedByChair.get(c.id);
+        return !occ || occ.guestId === guest.id;
+      }).length;
+
+      groups.push({
+        id: STANDALONE_GROUP_ID,
+        label: 'Standalone',
+        isStandalone: true,
+        chairs: standaloneChairs,
+        availableCount,
+      });
+    }
+
+    return groups;
+  }, [layoutData, guest, occupiedByChair]);
+
+  const chairToGroupMap = useMemo(() => {
+    const map = new Map<string, { groupId: string; groupLabel: string; chairNumber: number | null }>();
+    for (const group of tableGroups) {
+      for (const chair of group.chairs) {
+        map.set(chair.id, {
+          groupId: group.id,
+          groupLabel: group.label,
+          chairNumber: chair.chairNumber,
+        });
+      }
+    }
+    return map;
+  }, [tableGroups]);
+
+  const selectedCountByGroup = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const chairId of selectedChairIds) {
+      const info = chairToGroupMap.get(chairId);
+      if (!info) continue;
+      counts.set(info.groupId, (counts.get(info.groupId) ?? 0) + 1);
+    }
+    return counts;
+  }, [selectedChairIds, chairToGroupMap]);
+
+  const selectedSummaryGroups = useMemo(() => {
+    const byGroup = new Map<string, { groupId: string; label: string; chairs: Array<{ id: string; num: number | null }> }>();
+    for (const chairId of selectedChairIds) {
+      const info = chairToGroupMap.get(chairId);
+      if (!info) continue;
+      const existing = byGroup.get(info.groupId);
+      if (existing) {
+        existing.chairs.push({ id: chairId, num: info.chairNumber });
+      } else {
+        byGroup.set(info.groupId, {
+          groupId: info.groupId,
+          label: info.groupLabel,
+          chairs: [{ id: chairId, num: info.chairNumber }],
+        });
+      }
+    }
+    return Array.from(byGroup.values())
+      .map((group) => ({
+        ...group,
+        chairs: [...group.chairs].sort((a, b) => (a.num ?? 0) - (b.num ?? 0)),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [selectedChairIds, chairToGroupMap]);
 
   const activeGroup = useMemo(
-    () => tableGroups.find((g) => g.table.id === selectedTableId) ?? tableGroups[0] ?? null,
+    () => tableGroups.find((g) => g.id === selectedTableId) ?? tableGroups[0] ?? null,
     [tableGroups, selectedTableId]
   );
 
@@ -111,6 +215,8 @@ export function ChairPickerModal({
 
   const requiredPax = guest.totalPax;
   const enoughSelected = selectedChairIds.length >= requiredPax;
+  const remainingNeeded = Math.max(0, requiredPax - selectedChairIds.length);
+  const currentGroupIdSet = new Set(guest.seatGroups.map((g) => g.tableElementId ?? STANDALONE_GROUP_ID));
 
   function toggleChair(chairId: string) {
     setSubmitError(null);
@@ -119,13 +225,26 @@ export function ChairPickerModal({
     );
   }
 
-  function handleSelectTable(tableId: string) {
-    setSelectedTableId(tableId);
-    setSelectedChairIds([]);
+  function handleSwitchMode(nextMode: SeatingMode) {
     setSubmitError(null);
+    setSeatingMode(nextMode);
+    if (nextMode === 'single' && activeGroup) {
+      // Keep only chairs belonging to the active table when returning to single-table mode.
+      setSelectedChairIds((prev) =>
+        prev.filter((id) => chairToGroupMap.get(id)?.groupId === activeGroup.id)
+      );
+    }
   }
 
-  function handleAutoSelect() {
+  function handleSelectTable(tableId: string) {
+    setSelectedTableId(tableId);
+    setSubmitError(null);
+    if (seatingMode === 'single') {
+      setSelectedChairIds([]);
+    }
+  }
+
+  function handleAutoSelectSingle() {
     if (!activeGroup) return;
     setSubmitError(null);
     const selectable = activeGroup.chairs.filter((c) => {
@@ -133,6 +252,23 @@ export function ChairPickerModal({
       return !occ || occ.guestId === guest!.id;
     });
     setSelectedChairIds(selectable.slice(0, requiredPax).map((c) => c.id));
+  }
+
+  function handleAutoFillSeparate() {
+    if (!activeGroup || remainingNeeded <= 0) return;
+    setSubmitError(null);
+    const selectedSet = new Set(selectedChairIds);
+    const additional = activeGroup.chairs
+      .filter((c) => {
+        if (selectedSet.has(c.id)) return false;
+        const occ = occupiedByChair.get(c.id);
+        return !occ || occ.guestId === guest!.id;
+      })
+      .slice(0, remainingNeeded)
+      .map((c) => c.id);
+    if (additional.length > 0) {
+      setSelectedChairIds((prev) => [...prev, ...additional]);
+    }
   }
 
   async function handleConfirm() {
@@ -156,8 +292,16 @@ export function ChairPickerModal({
   const title = mode === 'move' ? `Move ${guest.name}` : `Select Seats for ${guest.name}`;
   const subtitle =
     mode === 'move'
-      ? `Reassign ${guest.totalPax} required chair(s) atomically to another table.`
-      : `Choose at least ${guest.totalPax} chair(s) before marking as Seated.`;
+      ? `Reassign ${guest.totalPax} required chair(s) atomically on one table or across separate seats.`
+      : `Choose at least ${guest.totalPax} chair(s) on one table or split across separate seats.`;
+
+  const activeUnselectedOpenCount = activeGroup
+    ? activeGroup.chairs.filter((c) => {
+        if (selectedChairIds.includes(c.id)) return false;
+        const occ = occupiedByChair.get(c.id);
+        return !occ || occ.guestId === guest.id;
+      }).length
+    : 0;
 
   return (
     <Modal open={open} onClose={onClose} title={title} subtitle={subtitle} maxWidthClass="max-w-2xl">
@@ -195,37 +339,84 @@ export function ChairPickerModal({
             </div>
           )}
 
+          <div
+            role="tablist"
+            aria-label="Seating mode"
+            className="grid grid-cols-2 p-1 rounded-xl bg-surface-container-high border border-sand"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={seatingMode === 'single'}
+              onClick={() => handleSwitchMode('single')}
+              className={`min-h-[44px] rounded-lg text-xs font-semibold transition-colors ${
+                seatingMode === 'single'
+                  ? 'bg-inverse-surface text-inverse-primary'
+                  : 'text-on-surface-variant hover:text-inverse-surface'
+              }`}
+            >
+              Same Table
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={seatingMode === 'separate'}
+              onClick={() => handleSwitchMode('separate')}
+              className={`min-h-[44px] rounded-lg text-xs font-semibold transition-colors ${
+                seatingMode === 'separate'
+                  ? 'bg-inverse-surface text-inverse-primary'
+                  : 'text-on-surface-variant hover:text-inverse-surface'
+              }`}
+            >
+              Separate Seats
+            </button>
+          </div>
+
+          {seatingMode === 'separate' && (
+            <p className="text-xs text-on-surface-variant bg-surface-container-low border border-sand rounded-xl px-3.5 py-2.5">
+              Switching tables keeps your selected chairs so you can split {guest.name} across multiple tables or standalone chairs.
+            </p>
+          )}
+
           <div>
             <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wide mb-2">
               1. Pick a Table
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
               {tableGroups.map((group) => {
-                const isSelected = activeGroup?.table.id === group.table.id;
-                const insufficient = group.availableCount < requiredPax;
-                const isCurrent = guest.tableElementId === group.table.id;
+                const isSelected = activeGroup?.id === group.id;
+                const insufficientInSingle =
+                  seatingMode === 'single' && group.availableCount < requiredPax;
+                const isCurrent = currentGroupIdSet.has(group.id);
+                const pickedCount = selectedCountByGroup.get(group.id) ?? 0;
                 return (
                   <button
-                    key={group.table.id}
+                    key={group.id}
                     type="button"
-                    onClick={() => handleSelectTable(group.table.id)}
+                    onClick={() => handleSelectTable(group.id)}
                     className={`min-h-[56px] p-3 rounded-xl border text-left transition-colors ${
                       isSelected
                         ? 'border-inverse-surface bg-surface-container-high'
-                        : insufficient
+                        : insufficientInSingle
                           ? 'border-status-warning/40 bg-status-warning-bg/50 hover:border-status-warning'
                           : 'border-sand bg-surface-container-lowest hover:border-secondary'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className="font-headline font-bold text-sm text-inverse-surface truncate">
-                        {group.table.label || 'Table'}
+                        {group.label}
                       </span>
-                      {isCurrent && <StatusBadge label="Current" tone="reserved" />}
+                      {pickedCount > 0 ? (
+                        <StatusBadge label={`${pickedCount} picked`} tone="seated" />
+                      ) : isCurrent ? (
+                        <StatusBadge label="Current" tone="reserved" />
+                      ) : null}
                     </div>
                     <p
                       className={`text-xs mt-1 tabular-nums ${
-                        insufficient ? 'text-status-warning font-semibold' : 'text-on-surface-variant'
+                        insufficientInSingle
+                          ? 'text-status-warning font-semibold'
+                          : 'text-on-surface-variant'
                       }`}
                     >
                       {group.availableCount} / {group.chairs.length} open
@@ -241,32 +432,52 @@ export function ChairPickerModal({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wide">
-                    2. Choose Chairs at {activeGroup.table.label}
+                    2. Choose Chairs at {activeGroup.label}
                   </p>
-                  {activeGroup.availableCount < requiredPax && (
-                    <p className="text-xs text-status-warning font-semibold mt-0.5">
-                      Not enough empty chairs at this table ({activeGroup.availableCount} open, {requiredPax} needed).
-                    </p>
+                  {seatingMode === 'single' && activeGroup.availableCount < requiredPax && (
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <p className="text-xs text-status-warning font-semibold">
+                        Not enough empty chairs at this table ({activeGroup.availableCount} open, {requiredPax} needed).
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchMode('separate')}
+                        className="text-xs font-semibold text-inverse-surface underline hover:text-secondary"
+                      >
+                        Split across separate tables
+                      </button>
+                    </div>
                   )}
                 </div>
 
-                {activeGroup.availableCount >= requiredPax && (
+                {seatingMode === 'single' && activeGroup.availableCount >= requiredPax && (
                   <button
                     type="button"
-                    onClick={handleAutoSelect}
-                    className="min-h-[40px] px-3 rounded-lg border border-secondary bg-surface-container-low text-xs font-semibold text-inverse-surface hover:bg-secondary-container/50 transition-colors"
+                    onClick={handleAutoSelectSingle}
+                    className="min-h-[44px] px-3 rounded-lg border border-secondary bg-surface-container-low text-xs font-semibold text-inverse-surface hover:bg-secondary-container/50 transition-colors"
                   >
                     Auto-select {requiredPax}
+                  </button>
+                )}
+
+                {seatingMode === 'separate' && remainingNeeded > 0 && activeUnselectedOpenCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleAutoFillSeparate}
+                    className="min-h-[44px] px-3 rounded-lg border border-secondary bg-surface-container-low text-xs font-semibold text-inverse-surface hover:bg-secondary-container/50 transition-colors"
+                  >
+                    Auto-fill {Math.min(remainingNeeded, activeUnselectedOpenCount)}
                   </button>
                 )}
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                {activeGroup.chairs.map((chair) => {
+                {activeGroup.chairs.map((chair, idx) => {
                   const occ = occupiedByChair.get(chair.id);
                   const occupiedByOther = occ && occ.guestId !== guest.id;
                   const isOwnCurrent = occ && occ.guestId === guest.id;
                   const isSelected = selectedChairIds.includes(chair.id);
+                  const displayNum = chair.chairNumber ?? idx + 1;
 
                   return (
                     <button
@@ -279,7 +490,7 @@ export function ChairPickerModal({
                           ? `Occupied by ${occ.guestName}`
                           : isOwnCurrent
                             ? 'Currently assigned to this guest'
-                            : `Chair ${chair.chairNumber}`
+                            : `${activeGroup.label} Chair ${displayNum}`
                       }
                       className={`min-h-[52px] px-2 py-2 rounded-xl border text-center transition-colors ${
                         occupiedByOther
@@ -292,14 +503,59 @@ export function ChairPickerModal({
                       }`}
                     >
                       <span className="block text-sm font-bold tabular-nums">
-                        #{chair.chairNumber ?? '?'}
+                        #{displayNum}
                       </span>
                       <span className="block text-[10px] truncate mt-0.5">
-                        {occupiedByOther ? occ.guestName : isOwnCurrent ? 'Current' : isSelected ? 'Selected' : 'Empty'}
+                        {occupiedByOther ? occ.guestName : isSelected ? 'Selected' : isOwnCurrent ? 'Current' : 'Empty'}
                       </span>
                     </button>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {seatingMode === 'separate' && selectedSummaryGroups.length > 0 && (
+            <div className="rounded-xl bg-surface-container-low border border-sand p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-inverse-surface">
+                  Selected Seats ({selectedSummaryGroups.length}{' '}
+                  {selectedSummaryGroups.length === 1 ? 'table' : 'tables'})
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitError(null);
+                    setSelectedChairIds([]);
+                  }}
+                  className="text-xs font-semibold text-status-danger underline"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedSummaryGroups.map((group) => (
+                  <div
+                    key={group.groupId}
+                    className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-sand bg-surface-container-lowest px-2.5 py-1.5 text-xs"
+                  >
+                    <span className="font-semibold text-inverse-surface">{group.label}:</span>
+                    {group.chairs.map((chair) => (
+                      <button
+                        key={chair.id}
+                        type="button"
+                        onClick={() => toggleChair(chair.id)}
+                        aria-label={`Remove ${group.label} chair ${chair.num ?? ''}`}
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface hover:bg-status-danger-bg hover:text-status-danger tabular-nums transition-colors"
+                      >
+                        <span>#{chair.num ?? '?'}</span>
+                        <span aria-hidden="true" className="text-[11px]">
+                          x
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -311,6 +567,7 @@ export function ChairPickerModal({
                 {selectedChairIds.length}
               </strong>{' '}
               / {requiredPax} required chair(s)
+              {selectedSummaryGroups.length > 1 ? ` across ${selectedSummaryGroups.length} tables` : ''}
             </p>
             <div className="flex items-center gap-2">
               <button

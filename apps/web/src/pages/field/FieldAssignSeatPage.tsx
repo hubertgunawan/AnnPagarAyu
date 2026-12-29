@@ -1,6 +1,8 @@
 import { formatWIBTime } from '@ann/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AuthImage } from '../../components/admin/AuthImage';
+import { Modal } from '../../components/admin/Modal';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '../../components/admin/StateBlocks';
 import { guestTagTone, StatusBadge } from '../../components/admin/StatusBadge';
 import { ChairPickerModal } from '../../components/field/ChairPickerModal';
@@ -25,6 +27,7 @@ export function FieldAssignSeatPage() {
     loading: eventsLoading,
     error: eventsError,
     refreshEvents,
+    uploads,
   } = useFieldEvent();
 
   const canMoveGuest = user?.role === 'admin' || user?.role === 'leader';
@@ -40,6 +43,7 @@ export function FieldAssignSeatPage() {
     mode: 'seat' | 'move';
     guest: FieldGuestRecord;
   } | null>(null);
+  const [photoPreviewGuest, setPhotoPreviewGuest] = useState<FieldGuestRecord | null>(null);
 
   const loadGuests = useCallback(async (eventId: string) => {
     setLoading(true);
@@ -100,6 +104,7 @@ export function FieldAssignSeatPage() {
           g.name.toLowerCase().includes(query) ||
           g.tag.toLowerCase().includes(query) ||
           (g.tableLabel ?? '').toLowerCase().includes(query) ||
+          g.seatGroups.some((sg) => sg.tableLabel.toLowerCase().includes(query)) ||
           (g.phoneNumber ?? '').toLowerCase().includes(query) ||
           (queueQuery.length > 0 && queueText.includes(queueQuery))
         );
@@ -134,7 +139,13 @@ export function FieldAssignSeatPage() {
       replaceGuest(res.guest);
       setToast({
         type: 'success',
-        message: `${res.guest.name} marked as Seated${res.guest.tableLabel ? ` at ${res.guest.tableLabel}` : ''}.`,
+        message: `${res.guest.name} marked as Seated${
+          res.guest.tableLabel
+            ? res.guest.isSplitSeating
+              ? ` across ${res.guest.tableLabel}`
+              : ` at ${res.guest.tableLabel}`
+            : ''
+        }.`,
       });
     } catch (err) {
       if (
@@ -344,20 +355,102 @@ export function FieldAssignSeatPage() {
                           : 'bg-surface-container-lowest border-sand shadow-sm'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <h2 className="font-headline font-bold text-base text-inverse-surface leading-snug">
-                              {guest.name}
-                            </h2>
-                            <StatusBadge label={guest.tag} tone={guestTagTone(guest.tag)} />
-                            {guest.isWalkIn && <StatusBadge label="Walk-In" tone="reserved" />}
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex items-start gap-3 min-w-0">
+                          {isCheckedIn && (() => {
+                            const localPreview = uploads[guest.id]?.previewUrl;
+                            if (guest.photoUrl || localPreview) {
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() => setPhotoPreviewGuest(guest)}
+                                  aria-label={`View photo of ${guest.name}`}
+                                  className="w-12 h-12 rounded-xl overflow-hidden border border-sand bg-surface-container-high shrink-0 focus:outline-none focus:ring-2 focus:ring-secondary hover:border-inverse-surface transition-colors"
+                                >
+                                  {guest.photoUrl ? (
+                                    <AuthImage
+                                      src={guest.photoUrl}
+                                      alt={`${guest.name} check-in photo`}
+                                      width={48}
+                                      height={48}
+                                      className="w-full h-full object-cover"
+                                      fallback={
+                                        localPreview ? (
+                                          <img
+                                            src={localPreview}
+                                            alt={`${guest.name} check-in photo`}
+                                            width={48}
+                                            height={48}
+                                            className="w-full h-full object-cover"
+                                          />
+                                        ) : (
+                                          <span
+                                            aria-hidden="true"
+                                            className="material-symbols-outlined w-full h-full flex items-center justify-center text-on-surface-variant text-[20px]"
+                                          >
+                                            person
+                                          </span>
+                                        )
+                                      }
+                                    />
+                                  ) : (
+                                    <img
+                                      src={localPreview}
+                                      alt={`${guest.name} check-in photo`}
+                                      width={48}
+                                      height={48}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  )}
+                                </button>
+                              );
+                            }
+                            if (guest.photoStatus === 'pending') {
+                              return (
+                                <span
+                                  aria-label="Photo uploading"
+                                  className="w-12 h-12 rounded-xl bg-status-warning-bg text-status-warning border border-status-warning/30 inline-flex items-center justify-center shrink-0"
+                                >
+                                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+                                    cloud_upload
+                                  </span>
+                                </span>
+                              );
+                            }
+                            return null;
+                          })()}
+
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <h2 className="font-headline font-bold text-base text-inverse-surface leading-snug">
+                                {guest.name}
+                              </h2>
+                              <StatusBadge label={guest.tag} tone={guestTagTone(guest.tag)} />
+                              {guest.isWalkIn && <StatusBadge label="Walk-In" tone="reserved" />}
+                              {guest.isSplitSeating && (
+                                <StatusBadge label="Separate Seats" tone="reserved" />
+                              )}
+                            </div>
+                            {guest.seatGroups.length > 1 ? (
+                              <div className="space-y-0.5 text-sm font-medium text-on-surface">
+                                {guest.seatGroups.map((group) => {
+                                  const range = formatChairRanges(group.chairNumbers);
+                                  return (
+                                    <p key={group.tableElementId ?? group.tableLabel}>
+                                      {group.tableLabel}
+                                      {range ? ` · Chairs ${range}` : ''}
+                                    </p>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <p className="text-sm font-medium text-on-surface">
+                                {hasTable
+                                  ? `${guest.tableLabel}${chairRange ? ` · Chairs ${chairRange}` : ''}`
+                                  : 'No table assigned yet'}
+                              </p>
+                            )}
                           </div>
-                          <p className="text-sm font-medium text-on-surface">
-                            {hasTable
-                              ? `${guest.tableLabel}${chairRange ? ` · Chairs ${chairRange}` : ''}`
-                              : 'No table assigned yet'}
-                          </p>
                         </div>
                         <StatusBadge label={statusLabel} tone={statusTone} />
                       </div>
@@ -446,11 +539,72 @@ export function FieldAssignSeatPage() {
             setPickerState(null);
             setToast({
               type: 'success',
-              message: `${updatedGuest.name} ${action}${updatedGuest.tableLabel ? ` to ${updatedGuest.tableLabel}` : ''}.`,
+              message: `${updatedGuest.name} ${action}${
+                updatedGuest.tableLabel
+                  ? updatedGuest.isSplitSeating
+                    ? ` across ${updatedGuest.tableLabel}`
+                    : ` to ${updatedGuest.tableLabel}`
+                  : ''
+              }.`,
             });
           }}
         />
       )}
+      <Modal
+        open={photoPreviewGuest !== null}
+        onClose={() => setPhotoPreviewGuest(null)}
+        title={photoPreviewGuest?.name ?? 'Guest Photo'}
+        subtitle={
+          photoPreviewGuest
+            ? [
+                photoPreviewGuest.queueNumber !== null
+                  ? formatQueueNumber(photoPreviewGuest.queueNumber)
+                  : null,
+                photoPreviewGuest.tableLabel,
+              ]
+                .filter(Boolean)
+                .join(' · ') || undefined
+            : undefined
+        }
+        maxWidthClass="max-w-md"
+      >
+        {photoPreviewGuest && (() => {
+          const localPreview = uploads[photoPreviewGuest.id]?.previewUrl;
+          return (
+            <div className="rounded-xl overflow-hidden bg-surface-container-high border border-sand flex items-center justify-center">
+              {photoPreviewGuest.photoUrl ? (
+                <AuthImage
+                  src={photoPreviewGuest.photoUrl}
+                  alt={`${photoPreviewGuest.name} check-in photo`}
+                  className="w-full max-h-[70vh] object-contain"
+                  fallback={
+                    localPreview ? (
+                      <img
+                        src={localPreview}
+                        alt={`${photoPreviewGuest.name} check-in photo`}
+                        className="w-full max-h-[70vh] object-contain"
+                      />
+                    ) : (
+                      <div className="aspect-[4/3] w-full flex flex-col items-center justify-center gap-2 text-on-surface-variant text-xs">
+                        <span aria-hidden="true" className="material-symbols-outlined text-3xl">
+                          broken_image
+                        </span>
+                        <span>Photo unavailable</span>
+                      </div>
+                    )
+                  }
+                />
+              ) : localPreview ? (
+                <img
+                  src={localPreview}
+                  alt={`${photoPreviewGuest.name} check-in photo`}
+                  className="w-full max-h-[70vh] object-contain"
+                />
+              ) : null}
+            </div>
+          );
+        })()}
+      </Modal>
     </FieldLayout>
   );
 }

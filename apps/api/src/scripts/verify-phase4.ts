@@ -431,6 +431,37 @@ async function verifyPhase4() {
       .where(inArray(seatAssignments.chairElementId, chairsA));
     assert.equal(remainingOnA.length, 0);
 
+    // 8. Separate Seats (split across multiple tables in one transaction)
+    const splitMoveRes = await fetch(`${base}/api/guests/${guestIds[0]}/move`, {
+      method: 'POST',
+      headers: leader.headers,
+      body: JSON.stringify({ chairElementIds: [chairsA[0], chairsA[1], chairsC[0]] }),
+    });
+    assert.equal(splitMoveRes.status, 200);
+    const { guest: splitG1 } = (await splitMoveRes.json()) as {
+      guest: {
+        isSplitSeating: boolean;
+        tableLabel: string;
+        seatGroups: Array<{ tableLabel: string; chairNumbers: number[] }>;
+      };
+    };
+    assert.equal(splitG1.isSplitSeating, true);
+    assert.equal(splitG1.seatGroups.length, 2);
+    assert.equal(splitG1.tableLabel, 'Table A, Table C');
+    assert.equal(splitG1.seatGroups[0].tableLabel, 'Table A');
+    assert.deepEqual(splitG1.seatGroups[0].chairNumbers, [1, 2]);
+    assert.equal(splitG1.seatGroups[1].tableLabel, 'Table C');
+    assert.deepEqual(splitG1.seatGroups[1].chairNumbers, [1]);
+
+    // Searching by the second table label returns the split-seated guest
+    const searchTableCRes = await fetch(
+      `${base}/api/events/${todayEv.id}/guests?search=${encodeURIComponent('Table C')}`,
+      { headers: bm.headers }
+    );
+    assert.equal(searchTableCRes.status, 200);
+    const searchTableC = (await searchTableCRes.json()) as { guests: Array<{ id: string }> };
+    assert.ok(searchTableC.guests.some((g) => g.id === guestIds[0]));
+
     console.log('PHASE 4 VERIFICATION PASSED');
   } finally {
     server.close();
